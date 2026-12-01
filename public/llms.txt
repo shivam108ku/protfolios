@@ -1,0 +1,41 @@
+# Shivam Kumar — Full Stack & AI Engineer
+
+> Portfolio of **Shivam Kumar**, Full Stack & AI Engineer based in Varanasi, Uttar Pradesh, India (MCA Candidate at Dr. A.P.J. Abdul Kalam Technical University · 80%). Specializing in Model Context Protocol (MCP) AI agents, sub-3s Agentic RAG systems, multi-tenant mobile SaaS (React Native / Expo), Node.js / GraphQL microservices, and real-time Three.js / WebGPU 3D web experiences.
+
+## Identity & Contact
+- **Name**: Shivam Kumar
+- **Role**: Full Stack & AI Engineer
+- **Location**: Varanasi, Uttar Pradesh, India
+- **Email**: shivam108ku@gmail.com
+- **Phone**: +91 9355225925
+- **GitHub**: https://github.com/shivam108ku
+- **LinkedIn**: https://www.linkedin.com/in/shivam-kumar108
+
+## Work Experience
+- **Shoro AI (Apr 2026 – Present · Remote, Canada)** — Full Stack Engineer
+  - Architecting **Model Context Protocol (MCP)** AI agent workflows, multi-step tool calling, and adaptive study coaching.
+  - Built **sub-3s Agentic RAG pipelines** with LangChain, Pinecone vector database, OpenAI embeddings, and Mem0 persistent memory.
+  - Shipped dual REST + Apollo GraphQL APIs across Next.js 15 and Cloudflare Workers (`https://www.shoro.ai/us`).
+- **Coder Army — Strikes (Aug 2025 – Present · Remote)** — Full Stack Developer Intern
+  - Engineered core React.js + Node.js learning portal serving **5,000+ learners** (`+70%` engagement, `40%` faster page loads).
+  - Optimized Judge0 execution with batched test-case suites (`-60%` token cost) and TP Stream video microservices (`800+` concurrent live streams).
+  - Live URL: `https://strikes.in/`
+
+## Shipped Products & Startup
+- **Nearest Library [Own Startup]** (`https://www.nearestlibrary.in/`)
+  - Production multi-tenant library seat-booking mobile SaaS (React Native, Expo, Node.js, Express, MongoDB, Redis, Firebase FCM, Twilio SMS, Gemini AI).
+  - Onboarded **10+ paying study libraries** with live seat-map availability and zero-rebuild OTA Rive festival banners.
+- **BrainRot: Stop Doomscrolling** (`https://play.google.com/store/apps/details?id=com.shivam.brainrot`)
+  - Android digital wellbeing & habit tracker published on Google Play (`com.shivam.brainrot`).
+  - Live swipe tracking across Instagram Reels, YouTube Shorts, TikTok, and Snapchat Spotlight with real-time Brainrot meter, smart daily limits, and focus streaks.
+
+## Education
+- **Master of Computer Applications (MCA)** — Dr. A.P.J. Abdul Kalam Technical University (AKTU), 2025 – 2027 (80%)
+
+## Key Site Routes
+- `/` — Interactive WebGPU 3D Showcase (`SHORO AI`, `NEAREST LIBRARY`, `BRAINROT`, `STRIKES`)
+- `/about` — Profile, Experience, Education, Skills & Direct Contact for Shivam Kumar
+- `/work/shoro` — Shoro AI Case Study (MCP & AI Agents)
+- `/work/nearest-library` — Nearest Library Startup Case Study
+- `/work/brainrot` — BrainRot Play Store App Case Study
+- `/work/strikes` — Coder Army Strikes Case Study

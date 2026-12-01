@@ -1,0 +1,315 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "PP Supply Sans Ultralight";
+  src: url("/fonts/PPSupplySans-Ultralight.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+  ascent-override: 99%;
+  descent-override: 21%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/fonts/SpaceGrotesk-Variable.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/GeistMono-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: block;
+  size-adjust: 98.6%;
+}
+
+@theme {
+  --font-sans: "Inter Variable", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-display: "PP Supply Sans Ultralight", "Inter Variable", sans-serif;
+  --font-readout: "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
+  --font-body: "Space Grotesk", "Inter Variable", sans-serif;
+  --font-counter: "PP Supply Sans Ultralight", "Inter Variable", sans-serif;
+  --color-accent: var(--brand-accent);
+  --color-ink: #e8ecef;
+  --color-ink-2: #aaaeb1;
+  --color-ink-3: #7a7d80;
+  --color-ink-4: #525457;
+  --color-void: #0b0d10;
+  --font-weight-extralight: 300;
+}
+
+:root {
+  --brand-accent: #ff2a3c;
+  --background: oklch(0% 0 0);
+  --foreground: oklch(97.7% 0 0);
+  --accent: var(--brand-accent);
+  --accent-foreground: oklch(98% 0 0);
+  --border: oklch(31.1% 0.013 279.19);
+  --ring: oklch(55.6% 0 0);
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+html,
+body {
+  overscroll-behavior: none;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  overflow: clip;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--foreground) 10%, transparent) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background-color: color-mix(in oklab, var(--foreground) 10%, transparent);
+  border-radius: 999px;
+  min-height: 2.75rem;
+  background-clip: padding-box;
+}
+
+/* Loader & Reticle Frame */
+.progress {
+  --p: 0;
+  gap: 3px;
+  display: flex;
+}
+.progress-fill {
+  flex: var(--p);
+}
+.progress-tail {
+  flex: calc(1 - var(--p));
+}
+
+.loader {
+  --rule-line: #e8ecef1f;
+  --frame-rest: 34;
+}
+
+.stage {
+  --g: 16px;
+  --rules-y: calc(var(--frame-rest) * 1cqh);
+  --zone-x: calc(25cqw - var(--g) * 0.75);
+  --figure-em: 2.55;
+  --bar-gap: 24px;
+  --slot-h: 21px;
+  --hint-h: 0px;
+  container-type: size;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stage {
+    --hint-h: 21px;
+  }
+}
+
+.hint {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hint {
+    display: block;
+  }
+}
+
+@media (width >= 768px) {
+  .stage {
+    --g: 24px;
+  }
+}
+
+.rail {
+  --tile: 26px;
+  gap: calc(var(--tile) / 2);
+}
+.rail.fit {
+  --tile: min(26px, calc(var(--rules-y) * 0.92 / 13));
+}
+.rail > svg {
+  width: var(--tile);
+  height: var(--tile);
+}
+
+.counter {
+  font-size: min(6rem, calc(var(--zone-x) / var(--figure-em)));
+}
+
+.bar-slot {
+  top: calc(50% + var(--rules-y) / 2 - var(--slot-h) - var(--hint-h) - var(--bar-gap));
+}
+
+.loader.press {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.hold {
+  scale: var(--fit, 1);
+  padding: 18px;
+  display: block;
+}
+.hold.live {
+  cursor: pointer;
+}
+.hold:focus-visible {
+  outline: 1px solid var(--color-ink);
+  outline-offset: 4px;
+}
+
+.prompt::after {
+  content: "_";
+  animation: 1s step-end infinite prompt-cursor;
+}
+@keyframes prompt-cursor {
+  50% {
+    opacity: 0;
+  }
+}
+
+.frame {
+  --frame-h: var(--frame-rest);
+  --frame-x: 0;
+  --frame-y: 0px;
+  --open: 0;
+  --gutter: 16px;
+  --px: 1px;
+  --lu: calc(1px / 64);
+  --half: calc(50cqw + var(--gutter) / 2);
+  --edge: calc(var(--frame-x) * 1cqw - var(--open) * var(--half));
+  --in-x: calc(round(to-zero, var(--edge), var(--lu)) - round(to-zero, var(--half) * -1, var(--lu)));
+  --h: round(to-zero, var(--frame-h) * 1cqh, var(--lu));
+  --in-top: round(to-zero, (100cqh - var(--h)) / 2, var(--lu));
+  --in-bottom: calc(100cqh - var(--h) - var(--in-top));
+  --reach-x: round(to-zero, min(var(--edge), (1 - var(--open)) * -50vw), var(--lu));
+  --reach-y: round(to-zero, (1 - var(--open)) * -50vh, var(--lu));
+  height: 100%;
+  transform: translateY(var(--frame-y));
+  pointer-events: none;
+  position: relative;
+  container-type: size;
+}
+
+@media (width >= 768px) {
+  .frame {
+    --gutter: 24px;
+  }
+}
+
+.frame > * {
+  --dx: 0px;
+  --dy: 0px;
+  --off: 0px;
+  translate: calc(round(var(--dx) + var(--off), var(--px)) - round(var(--off), var(--px)))
+    calc(round(var(--dy) + var(--off), var(--px)) - round(var(--off), var(--px)));
+}
+
+.frame > i[data-rule] {
+  background: var(--rule-line);
+  position: absolute;
+}
+
+.frame > i[data-rule="top"],
+.frame > i[data-rule="bottom"] {
+  height: 1px;
+  clip-path: inset(0 min(var(--open) * 100vw, 50vw - var(--half) + round(var(--half) + var(--reach-x), var(--px))));
+  left: -50vw;
+  right: -50vw;
+}
+.frame > i[data-rule="top"] {
+  --dy: var(--in-top);
+  top: 0;
+}
+.frame > i[data-rule="bottom"] {
+  --dy: calc(var(--in-bottom) * -1);
+  bottom: 0;
+}
+
+.frame > i[data-rule="left"],
+.frame > i[data-rule="right"] {
+  width: 1px;
+  clip-path: inset(
+    calc(50vh + round(var(--in-top) + var(--reach-y), var(--px))) 0
+      calc(50vh - round(var(--in-bottom) * -1 - var(--reach-y), var(--px))) 0
+  );
+  top: -50vh;
+  bottom: -50vh;
+}
+.frame > i[data-rule="left"] {
+  --dx: var(--in-x);
+  left: calc(var(--half) * -1);
+}
+.frame > i[data-rule="right"] {
+  --dx: calc(var(--in-x) * -1);
+  right: calc(var(--half) * -1);
+}
+
+.sq {
+  --sq-size: 5px;
+  --sq-color: var(--color-ink);
+  width: var(--sq-size);
+  height: var(--sq-size);
+  margin: calc(var(--sq-size) / -2);
+  background: var(--sq-color);
+  position: absolute;
+}
+
+.frame > .sq[data-corner] {
+  --off: calc(var(--sq-size) / -2);
+}
+.frame > .sq[data-corner="tl"] {
+  --dx: var(--in-x);
+  --dy: var(--in-top);
+  top: 0;
+  left: calc(var(--half) * -1);
+}
+.frame > .sq[data-corner="tr"] {
+  --dx: calc(var(--in-x) * -1);
+  --dy: var(--in-top);
+  top: 0;
+  right: calc(var(--half) * -1);
+}
+.frame > .sq[data-corner="bl"] {
+  --dx: var(--in-x);
+  --dy: calc(var(--in-bottom) * -1);
+  bottom: 0;
+  left: calc(var(--half) * -1);
+}
+.frame > .sq[data-corner="br"] {
+  --dx: calc(var(--in-x) * -1);
+  --dy: calc(var(--in-bottom) * -1);
+  bottom: 0;
+  right: calc(var(--half) * -1);
+}
