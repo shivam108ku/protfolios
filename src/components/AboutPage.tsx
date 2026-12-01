@@ -269,7 +269,11 @@ export function AboutPage(props: { index: number; leaving: boolean; onGone: () =
                   <dt className="text-ink-3">{cat}:</dt>
                   <dd className="flex flex-wrap gap-1.5">
                     {items.map((item) => (
-                      <span key={item} className="border border-white/15 px-1.5 py-0.5 text-ink-2">
+                      <span
+                        key={item}
+                        className="border border-white/15 px-1.5 py-0.5 text-ink-2 transition-colors hover:border-accent/55 hover:text-ink"
+                        data-sound-hover
+                      >
                         {item}
                       </span>
                     ))}

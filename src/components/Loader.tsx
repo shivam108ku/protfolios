@@ -28,6 +28,7 @@ import {
 } from "../motion/ui";
 import { defineTimelineControls, withDefaults } from "../state/controls";
 import { warmup } from "../state/quality";
+import { playEnterLab, playHoldProgress, resetHoldProgress } from "../audio/soundEngine";
 import { DotCube, DOT_SHAPES, DOT_WAVES } from "./DotCube";
 import { BlankMark, BottomCornerMark, CornersMark, DotGridMark, GlobeIcon, TopCornerMark } from "./Icons";
 
@@ -476,6 +477,7 @@ export function Loader({
   const enterLab = () => {
     const el = rootRef.current;
     if (el && phase === "ready" && ready) {
+      playEnterLab();
       setPhase("leaving");
       onEnter?.();
       animate(el, {
@@ -491,6 +493,7 @@ export function Loader({
   const { press, release } = useHoldCharge(enterLab, (v) => {
     vessel.fill = v;
     grip?.set(v);
+    if (v > 0.02) playHoldProgress(v);
   });
 
   const interactive = phase === "ready" && ready;
@@ -501,6 +504,7 @@ export function Loader({
   };
   const endPress = () => {
     pressedRef.current = false;
+    resetHoldProgress();
     release();
   };
   const pressRef = useRef(press);

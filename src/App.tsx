@@ -1,5 +1,6 @@
 import { lazy, Suspense, startTransition, StrictMode, useCallback, useEffect, useMemo, useState } from "react";
 import { createRootRoute, createRoute, createRouter, Outlet, redirect, RouterProvider, useLocation, useNavigate } from "@tanstack/react-router";
+import { installGlobalUiAudio, startAmbient } from "./audio/soundEngine";
 import { createGripChannel } from "./motion/ui";
 import { preloadAllProjectsMedia, ABOUT_COPY, PROJECT_COPY, PROJECTS, SITE_OWNER } from "./data/projects";
 import {
@@ -43,6 +44,8 @@ function getPageDescription(target: RouteTarget): string {
 
 function ExperienceShell() {
   const ready = useWarmupReady();
+  useEffect(() => installGlobalUiAudio(), []);
+
   useEffect(() => {
     if (ready) preloadAllProjectsMedia();
   }, [ready]);
@@ -54,6 +57,9 @@ function ExperienceShell() {
   }, []);
 
   const [stage, setStage] = useState<"loader" | "handover" | "scene">("loader");
+  useEffect(() => {
+    if (stage !== "loader") startAmbient();
+  }, [stage]);
   const revealed = stage !== "loader";
   const [sceneUiReady, setSceneUiReady] = useState(false);
   const onSceneRevealed = useCallback(() => setSceneUiReady(true), []);

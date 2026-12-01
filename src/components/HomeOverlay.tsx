@@ -54,6 +54,7 @@ import {
 import { quality, runtimeStore, showFpsHud } from "../state/quality";
 import { ABOUT_COPY } from "../data/projects";
 import { PixelArrow } from "./Icons";
+import { playHover, playSwitch, toggleAudioMuted, useAudioState } from "../audio/soundEngine";
 
 const { key: homeKey } = makeMotionKeys(["nav", "rail", "shade", "meta", "title", "cta", "hint"]);
 
@@ -166,6 +167,37 @@ const INDEX_KIND_BADGE: Record<string, string> = {
   "Play Store": "APP",
   Internship: "INT",
 };
+
+function AudioToggleBlock() {
+  const { muted } = useAudioState();
+  const active = !muted;
+  return (
+    <div className="col-span-2 col-start-6 grid content-start gap-3 max-md:col-span-1 max-md:col-start-2" {...homeKey("nav")}>
+      <span className="text-ink-4">[ Audio ]</span>
+      <button
+        aria-label={muted ? "Unmute portfolio audio" : "Mute portfolio audio"}
+        aria-pressed={!muted}
+        className={`pointer-events-auto inline-flex w-fit cursor-pointer items-center gap-1.5 whitespace-nowrap uppercase transition-colors ${
+          active ? "text-ink hover:text-accent" : "text-ink-4 hover:text-ink-2"
+        }`}
+        data-audio-toggle="1"
+        onClick={toggleAudioMuted}
+        type="button"
+      >
+        <span aria-hidden="true" className="inline-flex h-2.5 items-end gap-[2px]">
+          {[0, 0.22, 0.44].map((delay, i) => (
+            <span
+              key={i}
+              className={`w-[2px] ${active ? "audio-eq-bar bg-accent" : "h-[3px] bg-white/30"}`}
+              style={active ? { height: "100%", animationDelay: `${delay}s` } : undefined}
+            />
+          ))}
+        </span>
+        <span>{active ? "On" : "Off"}</span>
+      </button>
+    </div>
+  );
+}
 
 function FooterQuickLinks() {
   const [, githubUrl] = ABOUT_COPY.links[1];
@@ -609,14 +641,20 @@ export function HomeOverlay({
   const topBarRef = useRef<HTMLDivElement | null>(null);
 
   useMotionTimeline(rootRef, buildHomeHudTimeline, homeUiControls.use());
-  useCanvasFormHitbox(hoverAllCtas);
+  const onFormHover = useCallback((hovered: boolean) => {
+    hoverAllCtas(hovered);
+    if (hovered) playHover(4);
+  }, []);
+  useCanvasFormHitbox(onFormHover);
 
   const lastStepRef = useRef(0);
   const stepTo = useCallback((nextIdx: number) => {
     const now = performance.now();
     if (now < lastStepRef.current) return;
     lastStepRef.current = now + 900;
+    const prevIdx = getProjectIndex();
     selectProjectIndex(nextIdx);
+    if (nextIdx !== prevIdx) playSwitch(nextIdx > prevIdx ? 1 : -1);
     if (getIsOpen() && getCurrentView() === "about") openCurrentProject();
   }, []);
 
@@ -794,6 +832,8 @@ export function HomeOverlay({
             ))}
           </ol>
         </div>
+
+        <AudioToggleBlock />
 
         <span
           className={`col-span-3 col-start-9 w-[31ch] text-ink-3 transition-opacity duration-300 max-xl:w-[20ch] max-md:hidden ${
