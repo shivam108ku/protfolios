@@ -127,6 +127,7 @@ export const curtainTransitionBus = createEventBus<{ seconds: number; direction:
 const WALL_MARGIN = 0.04;
 const FORM_WALL_MARGIN = 0.05;
 const RAY_SPEED_CLAMP = 25;
+const ZERO_ORIGIN = new THREE.Vector3(0, 0, 0);
 
 // ---------------------------------------------------------------------------
 // Chamber Layout Geometry Helper
@@ -2325,25 +2326,43 @@ function CurtainSimulation({
     return registerProbeHidden(groupRef.current);
   }, []);
 
-  // Pointer interaction on dynamic billboard curtain plane inside chamber
+  // Pointer interaction on dynamic billboard curtain plane inside chamber (rect cached to avoid per-frame reflow)
   const pointerState = useRef({ x: 0, y: 0, moved: false, inside: false });
+  const domRectRef = useRef({ left: 0, top: 0, width: 1, height: 1 });
   useEffect(() => {
-    const onMove = (e: PointerEvent) => (pointerState.current = { x: e.clientX, y: e.clientY, moved: true, inside: true });
+    const el = (gl as any).domElement as HTMLElement | undefined;
+    const syncRect = () => {
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      domRectRef.current = { left: r.left, top: r.top, width: Math.max(1, r.width), height: Math.max(1, r.height) };
+    };
+    syncRect();
+    const ro = el ? new ResizeObserver(syncRect) : null;
+    if (el && ro) ro.observe(el);
+    window.addEventListener("resize", syncRect, { passive: true });
+    const onMove = (e: PointerEvent) => {
+      pointerState.current.x = e.clientX;
+      pointerState.current.y = e.clientY;
+      pointerState.current.moved = true;
+      pointerState.current.inside = true;
+    };
     const onLeave = () => (pointerState.current.inside = false);
     const onUp = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") pointerState.current.inside = false;
     };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onUp);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerup", onUp, { passive: true });
+    window.addEventListener("pointercancel", onUp, { passive: true });
     document.addEventListener("pointerleave", onLeave);
     return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", syncRect);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
       document.removeEventListener("pointerleave", onLeave);
     };
-  }, []);
+  }, [gl]);
 
   const rayHelper = useMemo(
     () => ({
@@ -2383,6 +2402,7 @@ function CurtainSimulation({
   const settledRef = useRef(0);
   const showFlagRef = useRef(0);
   const [preloadRest, setPreloadRest] = useState(false);
+  const passesBufRef = useRef<any[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -2397,7 +2417,8 @@ function CurtainSimulation({
   }, [shapeIdx, formCount, pairing]);
 
   useEffect(() => {
-    if (!preloadRest) return;
+    // Skip eager preload of all 4 particle clouds on <= 8GB RAM / low-end PCs to keep memory footprint lean
+    if (!preloadRest || quality.tier <= 2) return;
     let cancelled = false;
     const indices = [...new Set(PROJECTS.map((p) => p.shape))].map((id) => MATTER_SHAPES.findIndex((m) => m.id === id)).filter((i) => i >= 0);
     const step = (k: number) => {
@@ -2413,6 +2434,7 @@ function CurtainSimulation({
   }, [preloadRest, formCount, pairing]);
 
   useFrame(({ camera, clock, size, viewport }, dt) => {
+    if (typeof document !== "undefined" && document.hidden) return;
     const safeDt = Math.max(dt, 0.001);
     const g = groupRef.current;
 
@@ -2451,11 +2473,11 @@ function CurtainSimulation({
       let hitPlane = false;
       const rev = revealTrack.live;
       if (pState.inside && rev.rain * Math.min(rev.viewRain, rev.aboutRain) >= 1) {
-        const rect = (gl as any).domElement.getBoundingClientRect();
+        const rect = domRectRef.current;
         rayHelper.ndc.set(((pState.x - rect.left) / rect.width) * 2 - 1, -(((pState.y - rect.top) / rect.height) * 2 - 1));
         rayHelper.raycaster.setFromCamera(rayHelper.ndc, camera);
         rayHelper.raycaster.ray.applyMatrix4(rayHelper.invMat);
-        rayHelper.plane.setFromNormalAndCoplanarPoint(rayHelper.normal, new THREE.Vector3(0, 0, 0));
+        rayHelper.plane.setFromNormalAndCoplanarPoint(rayHelper.normal, ZERO_ORIGIN);
         hitPlane = rayHelper.raycaster.ray.intersectPlane(rayHelper.plane, rayHelper.hit) !== null;
       }
       if (hitPlane) {
@@ -2612,12 +2634,11 @@ function CurtainSimulation({
       groupRef.current.worldToLocal(sys.eyeLocal.value.copy(camera.position));
     }
 
-    const passes: any[] = [
-      ...sys.fluid.step(iters, showMist),
-      sys.kernels.fadeImpacts,
-      sys.kernels.update,
-      sys.kernels.scatter,
-    ];
+    const passes = passesBufRef.current;
+    passes.length = 0;
+    const fluidSteps = sys.fluid.step(iters, showMist);
+    for (let i = 0; i < fluidSteps.length; i++) passes.push(fluidSteps[i]);
+    passes.push(sys.kernels.fadeImpacts, sys.kernels.update, sys.kernels.scatter);
     if (cd.rising) passes.push(sys.kernels.condenseSnap);
     if (amt > 0) passes.push(sys.kernels.grainLight);
     (gl as any).compute(passes);

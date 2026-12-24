@@ -494,7 +494,10 @@ function VaranasiClock({ className = "" }: { className?: string }) {
   const [time, setTime] = useState(readTime);
 
   useEffect(() => {
-    const id = window.setInterval(() => setTime(readTime()), 1000);
+    if (window.matchMedia("(max-width: 767px)").matches) return;
+    const id = window.setInterval(() => {
+      if (!document.hidden) setTime(readTime());
+    }, 1000);
     return () => window.clearInterval(id);
   }, []);
 
@@ -698,15 +701,28 @@ export function HomeOverlay({
   }, [stepTo]);
 
   useEffect(() => {
+    if (window.matchMedia("(max-width: 767px)").matches) return;
+    let raf = 0;
+    let lx = 0;
+    let ly = 0;
     const onMove = (e: PointerEvent) => {
-      if (coordsRef.current) {
-        coordsRef.current.textContent = `x ${(e.clientX / window.innerWidth).toFixed(3)} · y ${(
-          e.clientY / window.innerHeight
-        ).toFixed(3)}`;
-      }
+      lx = e.clientX;
+      ly = e.clientY;
+      if (raf !== 0) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        if (coordsRef.current) {
+          coordsRef.current.textContent = `x ${(lx / Math.max(1, window.innerWidth)).toFixed(3)} · y ${(
+            ly / Math.max(1, window.innerHeight)
+          ).toFixed(3)}`;
+        }
+      });
     };
-    window.addEventListener("pointermove", onMove);
-    return () => window.removeEventListener("pointermove", onMove);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      if (raf !== 0) cancelAnimationFrame(raf);
+    };
   }, []);
 
   useEffect(() => onNavTucked((t) => topBarRef.current?.toggleAttribute("data-tucked", t)), []);

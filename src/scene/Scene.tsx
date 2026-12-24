@@ -46,27 +46,53 @@ const SCENE_ITEMS: SceneItemDef[] = [
 ];
 
 const projVec = new THREE.Vector3();
+const projOutMap = new Map<string, ProjectedMark[]>();
+const lastCamElems = new Float32Array(16);
 
 function MarksProjector() {
+  const stateRef = useRef({ lastW: 0, lastH: 0, lastCount: 0, init: false });
+
   useFrame(({ camera, size }) => {
+    if (typeof document !== "undefined" && document.hidden) return;
     const sources = getMarkSources();
     if (sources.size === 0) return;
+
     camera.updateMatrixWorld();
-    const out = new Map<string, ProjectedMark[]>();
-    for (const [key, pts] of sources) {
-      out.set(
-        key,
-        pts.map(([x, y, z]) => {
-          projVec.set(x, y, z).project(camera);
-          return {
-            x: ((projVec.x + 1) / 2) * size.width,
-            y: ((1 - projVec.y) / 2) * size.height,
-            visible: projVec.z < 1,
-          };
-        })
-      );
+    const el = camera.matrixWorld.elements;
+    const st = stateRef.current;
+    let dirty = !st.init || st.lastW !== size.width || st.lastH !== size.height || st.lastCount !== sources.size;
+    if (!dirty) {
+      for (let i = 0; i < 16; i++) {
+        if (Math.abs(el[i] - lastCamElems[i]) > 1e-4) {
+          dirty = true;
+          break;
+        }
+      }
     }
-    publishProjectedMarks(out);
+    if (!dirty) return;
+
+    st.init = true;
+    st.lastW = size.width;
+    st.lastH = size.height;
+    st.lastCount = sources.size;
+    lastCamElems.set(el);
+
+    // Reuse persistent Map & mark objects to avoid per-frame GC churn
+    for (const [key, pts] of sources) {
+      let arr = projOutMap.get(key);
+      if (!arr || arr.length !== pts.length) {
+        arr = pts.map(() => ({ x: 0, y: 0, visible: false }));
+        projOutMap.set(key, arr);
+      }
+      for (let i = 0; i < pts.length; i++) {
+        const pt = pts[i];
+        projVec.set(pt[0], pt[1], pt[2]).project(camera);
+        arr[i].x = ((projVec.x + 1) / 2) * size.width;
+        arr[i].y = ((1 - projVec.y) / 2) * size.height;
+        arr[i].visible = projVec.z < 1;
+      }
+    }
+    publishProjectedMarks(projOutMap);
   });
   return null;
 }

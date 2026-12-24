@@ -371,8 +371,11 @@ function BrutalistColonnade() {
     };
   }, []);
 
+  const lastVisRef = useRef<boolean | null>(null);
   useFrame(() => {
     const vis = revealTrack.live.waveSurface > 0.001;
+    if (lastVisRef.current === vis) return;
+    lastVisRef.current = vis;
     for (const m of meshRefs.current) {
       if (m) m.visible = vis;
     }

@@ -200,13 +200,17 @@ function detectTier(): number {
   if ([0, 1, 2, 3].includes(override)) return override;
   const gpu = getGpuRenderer();
   const coarse = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
+  const cores = typeof navigator !== "undefined" ? (navigator.hardwareConcurrency ?? 8) : 8;
+  const memGB = typeof navigator !== "undefined" ? ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 16) : 16;
+
   if (coarse) {
     const strong = /apple/i.test(gpu) ? "gpu" in navigator : MOBILE_STRONG_GPUS.some((r) => r.test(gpu));
-    return strong ? 1 : 0;
+    return strong && memGB >= 6 ? 1 : 0;
   }
-  if (gpu === "" || /^brave$/i.test(gpu.trim())) return 2;
   if (SOFTWARE_GPUS.test(gpu)) return 0;
-  if (INTEGRATED_GPUS.some((r) => r.test(gpu)) || (navigator.hardwareConcurrency ?? 8) <= 4) return 2;
+  if (memGB <= 4 || (memGB <= 8 && cores <= 4)) return 1;
+  if (gpu === "" || /^brave$/i.test(gpu.trim())) return 2;
+  if (INTEGRATED_GPUS.some((r) => r.test(gpu)) || cores <= 4 || memGB <= 8) return 2;
   if (/nvidia|geforce|rtx|gtx|radeon\s*rx|apple\s*m\d|arc\s*a\d/i.test(gpu)) return 3;
   return 2;
 }

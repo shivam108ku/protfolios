@@ -139,7 +139,7 @@ function createNoiseTexture(size = 128, baseFreq = 8): THREE.DataTexture {
   return tex;
 }
 
-export const sharedNoiseTex = createNoiseTexture(128, 8);
+export const sharedNoiseTex = createNoiseTexture(quality.tier >= 2 ? 128 : 64, 8);
 
 // Helper to define uniform-backed TSL materials
 export function defineShaderMaterial<T extends Record<string, ControlDef>, R extends { material: any; extras?: any }>(spec: {
@@ -722,48 +722,55 @@ export const TRAIL_UNIFORMS = {
 export const isTrailEdgeActive = () => TRAIL_UNIFORMS.awake.value > 0.5 && TRAIL_UNIFORMS.edges.value > 0;
 export const isTrailWorkActive = (u: { value: number }) => TRAIL_UNIFORMS.awake.value > 0.5 && u.value > 0;
 
-const trailVelBuf = trailVelGrid.vector();
-const trailSmokeBufA = trailSmokeGrid.scalar();
-const trailSmokeBufB = trailSmokeGrid.scalar();
+const trailVelBuf = hasTrailGrid ? trailVelGrid.vector() : (null as any);
+const trailSmokeBufA = hasTrailGrid ? trailSmokeGrid.scalar() : (null as any);
+const trailSmokeBufB = hasTrailGrid ? trailSmokeGrid.scalar() : (null as any);
 const trailH = TRAIL_UNIFORMS.size.div(vec2(TRAIL_NX, TRAIL_NY));
 const trailSmokeH = trailH.div(2);
 
-const trailVelPasses = createFluidSolver({
-  grid: trailVelGrid,
-  velocity: trailVelBuf,
-  h: trailH,
-  delta: TRAIL_UNIFORMS.delta,
-  dissipation: TRAIL_UNIFORMS.dissipation,
-  vorticity: TRAIL_UNIFORMS.curl,
-  maxSpeed: 6,
-  stir: (v, p) =>
-    mix(
-      v,
-      TRAIL_UNIFORMS.pointerVelocity,
-      gaussSegment(p, TRAIL_UNIFORMS.pointerPrevious, TRAIL_UNIFORMS.pointer, TRAIL_UNIFORMS.radius)
-        .mul(float(1).sub(exp(TRAIL_UNIFORMS.delta.mul(-12))))
+// Only allocate & compile the 12 fluid trail compute kernels when trailGrid > 0 (saves RAM + VRAM on 8GB/low-end PCs!)
+const trailVelPasses = hasTrailGrid
+  ? createFluidSolver({
+      grid: trailVelGrid,
+      velocity: trailVelBuf,
+      h: trailH,
+      delta: TRAIL_UNIFORMS.delta,
+      dissipation: TRAIL_UNIFORMS.dissipation,
+      vorticity: TRAIL_UNIFORMS.curl,
+      maxSpeed: 6,
+      stir: (v, p) =>
+        mix(
+          v,
+          TRAIL_UNIFORMS.pointerVelocity,
+          gaussSegment(p, TRAIL_UNIFORMS.pointerPrevious, TRAIL_UNIFORMS.pointer, TRAIL_UNIFORMS.radius)
+            .mul(float(1).sub(exp(TRAIL_UNIFORMS.delta.mul(-12))))
+            .mul(min(length(TRAIL_UNIFORMS.pointerVelocity).div(0.5), 1))
+        ),
+    }).passes(3)
+  : [];
+
+const smokeAdvectPass = hasTrailGrid
+  ? Fn(() => {
+      const c = trailSmokeGrid.cell(instanceIndex);
+      const pos = c.add(0.5).mul(trailSmokeH);
+      const vel = trailVelGrid.sample(trailVelBuf, pos.div(trailH));
+      const prev = trailSmokeGrid.sampleScalar(trailSmokeBufA, c.add(0.5).sub(vel.mul(TRAIL_UNIFORMS.delta).div(trailSmokeH)));
+      const src = gaussSegment(pos, TRAIL_UNIFORMS.pointerPrevious, TRAIL_UNIFORMS.pointer, TRAIL_UNIFORMS.radius)
         .mul(min(length(TRAIL_UNIFORMS.pointerVelocity).div(0.5), 1))
-    ),
-}).passes(5);
+        .mul(30);
+      trailSmokeBufB
+        .element(instanceIndex)
+        .assign(min(prev.add(src.mul(TRAIL_UNIFORMS.delta)).mul(exp(TRAIL_UNIFORMS.smokeFade.mul(TRAIL_UNIFORMS.delta).negate())), 3));
+    })().compute(trailSmokeGrid.cells)
+  : null;
 
-const smokeAdvectPass = Fn(() => {
-  const c = trailSmokeGrid.cell(instanceIndex);
-  const pos = c.add(0.5).mul(trailSmokeH);
-  const vel = trailVelGrid.sample(trailVelBuf, pos.div(trailH));
-  const prev = trailSmokeGrid.sampleScalar(trailSmokeBufA, c.add(0.5).sub(vel.mul(TRAIL_UNIFORMS.delta).div(trailSmokeH)));
-  const src = gaussSegment(pos, TRAIL_UNIFORMS.pointerPrevious, TRAIL_UNIFORMS.pointer, TRAIL_UNIFORMS.radius)
-    .mul(min(length(TRAIL_UNIFORMS.pointerVelocity).div(0.5), 1))
-    .mul(30);
-  trailSmokeBufB
-    .element(instanceIndex)
-    .assign(min(prev.add(src.mul(TRAIL_UNIFORMS.delta)).mul(exp(TRAIL_UNIFORMS.smokeFade.mul(TRAIL_UNIFORMS.delta).negate())), 3));
-})().compute(trailSmokeGrid.cells);
+const smokeCopyPass = hasTrailGrid
+  ? Fn(() => {
+      trailSmokeBufA.element(instanceIndex).assign(trailSmokeBufB.element(instanceIndex));
+    })().compute(trailSmokeGrid.cells)
+  : null;
 
-const smokeCopyPass = Fn(() => {
-  trailSmokeBufA.element(instanceIndex).assign(trailSmokeBufB.element(instanceIndex));
-})().compute(trailSmokeGrid.cells);
-
-export const TRAIL_COMPUTE_PASSES = [...trailVelPasses, smokeAdvectPass, smokeCopyPass];
+export const TRAIL_COMPUTE_PASSES = hasTrailGrid ? [...trailVelPasses, smokeAdvectPass, smokeCopyPass] : [];
 
 const sampleTrailDensity = (uvNode: any, active: any) =>
   Fn(() => {

@@ -269,7 +269,7 @@ function startAmbientBed() {
   airLfo.start(now);
 
   const shimmerTimer = window.setInterval(() => {
-    if (ctx) spawnShimmerNote(ctx, delayBus);
+    if (ctx && !muted && !document.hidden) spawnShimmerNote(ctx, delayBus);
   }, 5200);
 
   ambient = {

@@ -140,10 +140,18 @@ function useCameraMagnet(cfg: {
 
   useEffect(() => {
     if (prefersReducedMotion()) return;
-    const onMove = (e: PointerEvent) => {
+    let rect = { left: 0, top: 0, width: 1, height: 1 };
+    const syncRect = () => {
       const r = domElement.getBoundingClientRect();
-      st.goalX = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
-      st.goalY = Math.max(-1, Math.min(1, 1 - ((e.clientY - r.top) / r.height) * 2));
+      rect = { left: r.left, top: r.top, width: Math.max(1, r.width), height: Math.max(1, r.height) };
+    };
+    syncRect();
+    const ro = new ResizeObserver(syncRect);
+    ro.observe(domElement);
+    window.addEventListener("resize", syncRect, { passive: true });
+    const onMove = (e: PointerEvent) => {
+      st.goalX = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
+      st.goalY = Math.max(-1, Math.min(1, 1 - ((e.clientY - rect.top) / rect.height) * 2));
     };
     const onUp = (e: PointerEvent) => {
       if (e.pointerType === "touch") {
@@ -152,9 +160,11 @@ function useCameraMagnet(cfg: {
       }
     };
     window.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onUp);
+    window.addEventListener("pointerup", onUp, { passive: true });
+    window.addEventListener("pointercancel", onUp, { passive: true });
     return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", syncRect);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
@@ -357,8 +367,26 @@ function TrailController() {
     if (hasTrailGrid) warmup.addKernels(TRAIL_COMPUTE_PASSES);
   }, []);
 
+  const rectRef = useRef({ left: 0, top: 0 });
+
   useEffect(() => {
-    const onMove = (e: PointerEvent) => Object.assign(pointer.current, { x: e.clientX, y: e.clientY, moved: true, inside: true });
+    if (!hasTrailGrid) return;
+    const el = (gl as any).domElement as HTMLElement | undefined;
+    const syncRect = () => {
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      rectRef.current = { left: r.left, top: r.top };
+    };
+    syncRect();
+    const ro = el ? new ResizeObserver(syncRect) : null;
+    if (el && ro) ro.observe(el);
+    window.addEventListener("resize", syncRect, { passive: true });
+    const onMove = (e: PointerEvent) => {
+      pointer.current.x = e.clientX;
+      pointer.current.y = e.clientY;
+      pointer.current.moved = true;
+      pointer.current.inside = true;
+    };
     const onDown = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") Object.assign(pointer.current, { x: e.clientX, y: e.clientY, inside: true, fresh: true });
     };
@@ -368,23 +396,26 @@ function TrailController() {
     const onLeave = () => {
       pointer.current.inside = false;
     };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerdown", onDown);
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onUp);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerdown", onDown, { passive: true });
+    window.addEventListener("pointerup", onUp, { passive: true });
+    window.addEventListener("pointercancel", onUp, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
     return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", syncRect);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
       document.documentElement.removeEventListener("pointerleave", onLeave);
     };
-  }, []);
+  }, [gl]);
 
   useFrame(({ camera, size }, rawDt) => {
+    if (!hasTrailGrid || (typeof document !== "undefined" && document.hidden)) return;
     const dt = Math.min(Math.max(rawDt, 0.001), 1 / 30);
-    const active = hasTrailGrid && cfg.enabled && !prefersReducedMotion();
+    const active = cfg.enabled && !prefersReducedMotion();
     const H = Math.max(1, size.height);
     TRAIL_UNIFORMS.size.value.set(size.width / H, 1);
 
@@ -394,7 +425,7 @@ function TrailController() {
     if (active && p.inside) {
       if (p.fresh) s.hasPrev = false;
       p.fresh = false;
-      const rect = (gl as any).domElement.getBoundingClientRect();
+      const rect = rectRef.current;
       const nx = (p.x - rect.left) / H;
       const ny = (p.y - rect.top) / H;
       const dist = s.hasPrev ? Math.hypot(nx - s.prevX, ny - s.prevY) : Infinity;
