@@ -316,12 +316,12 @@ function BrutalistColonnade() {
     const fineFlute = sin(lp.z.mul(16.0)).mul(0.5).add(0.5);
     const stone = mx_noise_float(wp.mul(0.38)).mul(0.5).add(0.5);
 
-    const obsidian = vec3(0.028, 0.033, 0.046).add(vec3(0.016, 0.02, 0.029).mul(boardLine.mul(0.35).add(fineFlute.mul(0.25)).add(stone.mul(0.4))));
-    const topLight = smoothstep(0.0, 18.0, wp.y).mul(vec3(0.08, 0.11, 0.16));
+    const obsidian = vec3(0.014, 0.018, 0.026).add(vec3(0.009, 0.011, 0.017).mul(boardLine.mul(0.35).add(fineFlute.mul(0.25)).add(stone.mul(0.4))));
+    const topLight = smoothstep(0.0, 20.0, wp.y).mul(vec3(0.035, 0.05, 0.08));
     const accent = PROJECT_MOOD_UNIFORMS.accent.rgb;
     const secondary = PROJECT_MOOD_UNIFORMS.secondary.rgb;
-    const rimTint = mix(vec3(0.55, 0.68, 0.88), accent, float(0.28));
-    const rim = rimTint.mul(fresnel).mul(0.42);
+    const rimTint = mix(vec3(0.42, 0.54, 0.72), accent, float(0.32));
+    const rim = rimTint.mul(fresnel).mul(0.32);
 
     const waveD = waveDistance(wp);
     const rev = revealSurfaceMask(wp, WAVE_UNIFORMS.revealSurface);
@@ -441,24 +441,25 @@ function HorizonLightPortal() {
     const secondary = PROJECT_MOOD_UNIFORMS.secondary.rgb;
 
     const stone = mx_noise_float(wp.mul(0.32)).mul(0.5).add(0.5);
-    const slabBase = vec3(0.022, 0.026, 0.036).add(vec3(0.012, 0.015, 0.022).mul(stone));
-    const slabRim = mix(vec3(0.52, 0.65, 0.86), accent, float(0.35)).mul(fresnel).mul(0.52);
+    const slabBase = vec3(0.011, 0.014, 0.02).add(vec3(0.006, 0.008, 0.012).mul(stone));
+    const slabRim = mix(vec3(0.4, 0.5, 0.68), accent, float(0.38)).mul(fresnel).mul(0.38);
 
     const sMat = new THREE.MeshBasicNodeMaterial({ transparent: true });
     sMat.fog = false;
     sMat.colorNode = vec4(slabBase.add(slabRim).mul(rev.x).mul(fogT), 1);
-    sMat.mrtNode = mrt({ output, emissive: slabRim.mul(0.3).mul(rev.x).mul(fogT) });
+    sMat.mrtNode = mrt({ output, emissive: slabRim.mul(0.24).mul(rev.x).mul(fogT) });
 
-    // Glowing architectural vertical light blade recessed deep inside the portal canyon
+    // Subtle atmospheric framing light — dark recessed center directly behind the sculpture
+    // so the centerpiece pearl 3D form pops with museum-grade contrast instead of white-on-white!
     const vNorm = uv().y;
     const hNorm = abs(uv().x.sub(0.5)).mul(2);
-    const coreBeam = pow(smoothstep(1.0, 0.0, hNorm), 2.4);
-    const softHalo = pow(smoothstep(1.0, 0.0, hNorm), 0.9).mul(0.35);
-    const heightGrad = smoothstep(0.0, 0.25, vNorm).mul(smoothstep(1.0, 0.72, vNorm));
-    const scanBand = pow(sin(vNorm.mul(22.0).sub(time.mul(1.8))).mul(0.5).add(0.5), 14).mul(0.55);
+    const edgeGlow = smoothstep(0.55, 0.96, hNorm).mul(smoothstep(1.0, 0.88, hNorm));
+    const softCenterHalo = pow(smoothstep(1.0, 0.0, hNorm), 2.0).mul(0.14);
+    const heightGrad = smoothstep(0.0, 0.22, vNorm).mul(smoothstep(1.0, 0.72, vNorm));
+    const scanBand = pow(sin(vNorm.mul(22.0).sub(time.mul(1.8))).mul(0.5).add(0.5), 14).mul(0.35);
     const gradCol = mix(secondary, accent, clamp(vNorm.mul(0.75).add(0.2), 0, 1));
-    const pearlCore = mix(gradCol, vec3(0.95, 0.98, 1.0), coreBeam.mul(0.62));
-    const portalIntensity = coreBeam.mul(1.55).add(softHalo).add(scanBand.mul(coreBeam)).mul(heightGrad).mul(0.92);
+    const portalTint = mix(gradCol, vec3(0.95, 0.98, 1.0), edgeGlow.mul(0.28));
+    const portalIntensity = edgeGlow.mul(1.15).add(softCenterHalo).add(scanBand.mul(edgeGlow)).mul(heightGrad).mul(0.85);
 
     const revealLit = max(revealSurfaceMask(wp, WAVE_UNIFORMS.revealSurface).x, float(0.22));
     // Stay luminously visible even during /about surface dimming, gated smoothly during initial reveal
@@ -469,8 +470,8 @@ function HorizonLightPortal() {
       transparent: true,
     });
     lMat.fog = false;
-    lMat.colorNode = vec4(pearlCore.mul(portalIntensity).mul(revealLit).mul(fogT), 1);
-    lMat.mrtNode = mrt({ output, emissive: pearlCore.mul(portalIntensity).mul(revealLit).mul(1.45).mul(fogT) });
+    lMat.colorNode = vec4(portalTint.mul(portalIntensity).mul(revealLit).mul(fogT), 1);
+    lMat.mrtNode = mrt({ output, emissive: portalTint.mul(portalIntensity).mul(revealLit).mul(1.05).mul(fogT) });
 
     const slabGeo = createBrutalistBladeGeo(4.8, 24.5, 2.2, 0.88, 0.08);
     const fEdge = createEdgeOverlayGeometry(slabGeo, 14);
@@ -507,16 +508,16 @@ function HorizonLightPortal() {
         <boxGeometry args={[13.2, 2.2, 3.0]} />
       </mesh>
 
-      {/* Sleek glowing vertical architectural sky-slit blade */}
-      <mesh material={coreLightMat} position={[0, 11.4, -2.35]}>
-        <planeGeometry args={[3.4, 21.8]} />
+      {/* Atmospheric edge-lit backdrop plane: dark dead-center behind sculpture, luminous flanking edges */}
+      <mesh material={coreLightMat} position={[0, 11.4, -2.45]}>
+        <planeGeometry args={[5.4, 21.8]} />
       </mesh>
-      {/* Razor-sharp inner flanking accent strips */}
+      {/* Razor-sharp inner flanking front edge slits */}
       <mesh material={coreLightMat} position={[-1.78, 11.2, -0.15]}>
-        <boxGeometry args={[0.06, 21.5, 0.06]} />
+        <boxGeometry args={[0.07, 21.5, 0.07]} />
       </mesh>
       <mesh material={coreLightMat} position={[1.78, 11.2, -0.15]}>
-        <boxGeometry args={[0.06, 21.5, 0.06]} />
+        <boxGeometry args={[0.07, 21.5, 0.07]} />
       </mesh>
     </group>
   );

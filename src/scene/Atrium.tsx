@@ -1859,9 +1859,9 @@ const lightShaftShader = defineShaderMaterial({
     },
     {
       color: "#9fb6d9",
-      intensity: 0.34,
-      density: 0.036,
-      glow: 0.35,
+      intensity: 0.16,
+      density: 0.028,
+      glow: 0.22,
       forward: 0,
       width: 4,
       depth: 19.8,

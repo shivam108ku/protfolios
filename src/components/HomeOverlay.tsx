@@ -172,8 +172,8 @@ function AudioToggleBlock() {
   const { muted } = useAudioState();
   const active = !muted;
   return (
-    <div className="col-span-2 col-start-6 grid content-start gap-3 max-md:col-span-1 max-md:col-start-2" {...homeKey("nav")}>
-      <span className="text-ink-4">[ Audio ]</span>
+    <div className="col-span-2 col-start-6 grid content-start gap-3 max-md:col-span-1 max-md:col-start-2 max-md:gap-2" {...homeKey("nav")}>
+      <span className="whitespace-nowrap text-ink-4">[ Audio ]</span>
       <button
         aria-label={muted ? "Unmute portfolio audio" : "Mute portfolio audio"}
         aria-pressed={!muted}
@@ -303,7 +303,7 @@ function MobileBottomCard({ index, go }: { index: number; go: (idx: number) => v
 
   return (
     <div
-      className="pointer-events-auto absolute inset-x-0 bottom-0 isolate grid touch-none gap-3 px-5 pt-16 pb-5 md:hidden"
+      className="pointer-events-auto absolute inset-x-0 bottom-0 isolate grid touch-none gap-3 px-5 pt-16 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:hidden"
       onPointerCancel={() => {
         touchRef.current = null;
       }}
@@ -325,8 +325,12 @@ function MobileBottomCard({ index, go }: { index: number; go: (idx: number) => v
         className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-black/65 via-black/35 to-transparent"
         {...homeKey("shade")}
       />
-      <div>
-        <ScrambleSwapText className={`${DISPLAY_LINE_CLASS} text-[56px] uppercase`} text={project.title} {...homeKey("title")} />
+      <div className="min-w-0 max-w-full overflow-hidden">
+        <ScrambleSwapText
+          className={`${DISPLAY_LINE_CLASS} text-[clamp(2.15rem,10.5vw,3.4rem)] uppercase`}
+          text={project.title}
+          {...homeKey("title")}
+        />
       </div>
       <CalloutTagChips tags={[copy.what, copy.year]} />
       <span className="mt-2 grid grid-cols-[2.75rem_1fr_2.75rem] gap-2" {...homeKey("cta")}>
@@ -776,7 +780,7 @@ export function HomeOverlay({
 
       <div
         ref={topBarRef}
-        className={`${READOUT_CLASS} absolute top-8 right-8 left-8 grid grid-cols-12 gap-x-6 max-md:top-5 max-md:right-5 max-md:left-5 max-md:grid-cols-4 max-md:gap-x-4 ${tuckedCls}`}
+        className={`${READOUT_CLASS} absolute top-8 right-8 left-8 grid grid-cols-12 gap-x-6 max-md:top-[max(1.25rem,env(safe-area-inset-top))] max-md:right-5 max-md:left-5 max-md:grid-cols-4 max-md:gap-x-3 ${tuckedCls}`}
       >
         <nav className="grid content-start gap-3">
           <span className="text-ink-4">[ Nav ]</span>
@@ -847,7 +851,7 @@ export function HomeOverlay({
 
       {!isOpen && (
         <button
-          className={`${READOUT_CLASS} pointer-events-auto absolute top-8 right-8 cursor-pointer border border-dashed border-accent/60 px-3.5 py-2 text-ink hover:border-accent max-md:top-5 max-md:right-5`}
+          className={`${READOUT_CLASS} pointer-events-auto absolute top-8 right-8 cursor-pointer border border-dashed border-accent/60 px-3.5 py-2 text-ink hover:border-accent max-md:top-[max(1.25rem,env(safe-area-inset-top))] max-md:right-5 max-md:px-2.5 max-md:py-1.5 max-md:text-[10px]`}
           onClick={openAbout}
           onPointerDown={(e) => pulsePress(e.currentTarget)}
           onPointerEnter={(e) => hoverInvert(e.currentTarget, true)}

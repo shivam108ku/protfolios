@@ -1,5 +1,5 @@
 import { useRef, useSyncExternalStore } from "react";
-import { PROJECT_COPY, PROJECTS, READOUT_CLASS } from "../data/projects";
+import { padIndex, PROJECT_COPY, PROJECTS, READOUT_CLASS } from "../data/projects";
 import { pulsePress, hoverInvert } from "../motion/ui";
 import { goHome } from "../state/navigation";
 import { PixelArrow } from "./Icons";
@@ -68,42 +68,65 @@ function MobileProjectLayout(props: {
   switched: boolean;
 }) {
   const proj = PROJECTS[props.index];
-  const { headline, line, live, tags = [] } = PROJECT_COPY[proj.id];
+  const { headline, line, live, tags = [], metrics } = PROJECT_COPY[proj.id];
   const count = Math.max(1, projectMediaKeys(props.index).length, PROJECT_COPY[proj.id].highlights.length);
   const restSlots = Array.from({ length: count - 1 }, (_, i) => i + 1);
 
   return (
     <ProjectShell {...props} back={false} overlay={<ProjectScrollCue />}>
-      <article className="flex flex-col px-5 pt-28 pb-40" {...pageMotionKey("page")}>
-        <MobileBackButton />
-        <h1 className="mt-[72px] font-display text-[28px] leading-none tracking-[-0.03em]" {...pageMotionKey("title")}>
+      <article
+        className="relative flex flex-col bg-[#04060a]/72 px-4 pt-24 pb-[max(6.5rem,calc(env(safe-area-inset-bottom)+4.5rem))] backdrop-blur-sm"
+        {...pageMotionKey("page")}
+      >
+        <div className="flex items-center justify-between gap-3">
+          <MobileBackButton />
+          <span className={`${READOUT_CLASS} inline-flex items-center gap-1.5 border border-accent/40 bg-accent/[0.08] px-2.5 py-1.5 text-[10px] text-accent`}>
+            <span className="size-1.5 rounded-full bg-accent" />
+            {proj.kind} · {padIndex(props.index)}
+          </span>
+        </div>
+
+        <h1 className="mt-7 font-display text-[30px] leading-[1.04] tracking-[-0.03em] text-balance" {...pageMotionKey("title")}>
           {headline ?? proj.title}
         </h1>
-        <ProjectMediaFigure className="mt-[72px]" index={props.index} ratio="16:9" slot={0} />
-        <p className={`${MOBILE_BODY_CLASS} mt-[72px]`} {...pageMotionKey("text")}>
+        <p className={`${MOBILE_BODY_CLASS} mt-4 text-ink-2`} {...pageMotionKey("text")}>
           {line}
         </p>
-        <div className="mt-[88px]">
+
+        <div className="mt-6 grid w-full grid-cols-3 divide-x divide-white/10 border border-white/10 bg-white/[0.03]" {...pageMotionKey("facts")}>
+          {metrics.map((m) => (
+            <div key={m.label} className="grid gap-1 px-2.5 py-2.5">
+              <span className="font-counter text-[20px] leading-none tracking-[-0.02em] text-accent">
+                {m.value}
+              </span>
+              <span className={`${READOUT_CLASS} text-[8.5px] leading-tight text-ink-3`}>{m.label}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-6">
           <ProjectFacts index={props.index} stacked />
         </div>
         {live || tags.length > 0 ? (
-          <div className="mt-10">
+          <div className="mt-6">
             <ProjectMetaTags live={live} tags={tags} />
           </div>
         ) : (
           <span hidden {...pageMotionKey("meta")} />
         )}
-        {restSlots.map((slot, i) => (
+
+        <ProjectMediaFigure className="mt-8" index={props.index} ratio="16:9" slot={0} />
+        {restSlots.map((slot) => (
           <ProjectMediaFigure
             key={slot}
-            className={i === 0 ? "mt-[120px]" : "mt-[72px]"}
+            className="mt-7"
             index={props.index}
             ratio="16:9"
             slot={slot}
           />
         ))}
-        <ProjectInquiryCTA className="mt-[160px]" />
-        <NextProjectPreview className="mt-[120px]" index={props.index} />
+        <ProjectInquiryCTA className="mt-10" />
+        <NextProjectPreview className="mt-8" index={props.index} />
       </article>
     </ProjectShell>
   );
@@ -132,14 +155,14 @@ export function ProjectPage(props: {
 
   return (
     <ProjectShell {...props} back={false} overlay={<ProjectScrollCue />}>
-      <article className="grid grid-cols-12 gap-x-6 px-8 pt-[24vh] pb-[24vh]" {...pageMotionKey("page")}>
+      <article className="mx-auto grid max-w-[1440px] grid-cols-12 gap-x-8 pl-20 pr-12 pt-[18vh] pb-[22vh] max-xl:gap-x-6 max-xl:pl-16 max-xl:pr-8" {...pageMotionKey("page")}>
         <ProjectSidebar index={props.index} />
-        <div className="col-span-6 col-start-7 grid gap-[18vh]">
+        <div className="col-span-7 col-start-6 grid gap-[10vh]">
           {slots.map(({ ratio, still }, slot) => (
             <ProjectMediaFigure key={slot} index={props.index} ratio={ratio} slot={slot} still={still} />
           ))}
-          <ProjectInquiryCTA className="mt-[10vh]" />
-          <NextProjectPreview className="mt-[6vh]" index={props.index} />
+          <ProjectInquiryCTA className="mt-[4vh]" />
+          <NextProjectPreview className="mt-[2vh]" index={props.index} />
         </div>
       </article>
     </ProjectShell>

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { type ProjectMeta, READOUT_CLASS } from "../data/projects";
 
 function MetricBars({
@@ -6,17 +7,33 @@ function MetricBars({
   rows: { label: string; value: string; pct: number; accent?: boolean }[];
 }) {
   return (
-    <div className="grid gap-2.5">
+    <div className="grid gap-3.5 rounded-sm border border-white/[0.08] bg-black/45 p-4 backdrop-blur-xs max-sm:gap-2.5 max-sm:p-3 max-sm:backdrop-blur-none">
       {rows.map((r) => (
-        <div key={r.label} className="grid gap-1">
-          <div className={`${READOUT_CLASS} flex justify-between text-[10px]`}>
+        <div key={r.label} className="grid gap-1.5">
+          <div className={`${READOUT_CLASS} flex items-baseline justify-between gap-3 text-[10px]`}>
             <span className="text-ink-2">{r.label}</span>
-            <span className={r.accent ? "text-accent" : "text-ink"}>{r.value}</span>
+            <span className={`font-mono tracking-[0.06em] ${r.accent ? "text-accent" : "text-ink"}`}>
+              {r.value}
+            </span>
           </div>
-          <div className="h-1.5 w-full overflow-hidden bg-white/10">
+          <div className="relative h-2 w-full overflow-hidden bg-white/[0.07]">
             <div
-              className={r.accent ? "h-full bg-accent" : "h-full bg-white/75"}
-              style={{ width: `${Math.min(100, Math.max(4, r.pct))}%` }}
+              className="absolute inset-y-0 left-0 transition-all duration-700"
+              style={{
+                width: `${Math.min(100, Math.max(4, r.pct))}%`,
+                background: r.accent
+                  ? "linear-gradient(90deg, color-mix(in oklab, var(--brand-accent) 45%, transparent), var(--brand-accent))"
+                  : "linear-gradient(90deg, rgba(232,236,239,0.28), rgba(232,236,239,0.85))",
+                boxShadow: r.accent ? "0 0 14px color-mix(in oklab, var(--brand-accent) 60%, transparent)" : undefined,
+              }}
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                backgroundImage:
+                  "repeating-linear-gradient(90deg, transparent 0 19px, rgba(0,0,0,0.45) 19px 20px)",
+              }}
             />
           </div>
         </div>
@@ -33,23 +50,75 @@ function NodePipeline({
   badge: string;
 }) {
   return (
-    <div className="grid gap-3">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="grid gap-3.5 rounded-sm border border-white/[0.08] bg-black/45 p-4 backdrop-blur-xs max-sm:gap-2.5 max-sm:p-3 max-sm:backdrop-blur-none">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
         {nodes.map((n, idx) => (
-          <div key={n.title} className="flex items-center gap-2">
+          <div key={n.title} className="flex min-w-0 items-center gap-2">
             <div
-              className={`border px-2.5 py-2 ${
-                n.active ? "border-accent/60 bg-accent/15 text-ink" : "border-white/20 bg-black/50 text-ink-2"
+              className={`relative min-w-0 flex-1 border px-3 py-2.5 transition-colors sm:min-w-[104px] sm:flex-none max-sm:px-2.5 max-sm:py-2 ${
+                n.active
+                  ? "border-accent/65 bg-accent/[0.12] text-ink shadow-[0_0_24px_color-mix(in_oklab,var(--brand-accent)_16%,transparent)]"
+                  : "border-white/15 bg-black/55 text-ink-2"
               }`}
             >
-              <div className={`${READOUT_CLASS} text-[10px]`}>{n.title}</div>
-              <div className="font-mono text-[10px] text-ink-3">{n.sub}</div>
+              {n.active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-accent shadow-[0_0_8px_var(--brand-accent)]"
+                />
+              )}
+              <div className={`${READOUT_CLASS} truncate text-[10px] leading-tight text-ink`}>{n.title}</div>
+              <div className="mt-0.5 truncate font-mono text-[10px] text-ink-3">{n.sub}</div>
             </div>
-            {idx < nodes.length - 1 && <span className="font-mono text-[12px] text-accent">→</span>}
+            {idx < nodes.length - 1 && (
+              <span aria-hidden="true" className="hidden items-center gap-0.5 font-mono text-[11px] text-accent sm:flex">
+                <span className="h-px w-3 bg-accent/55" />›
+              </span>
+            )}
           </div>
         ))}
       </div>
-      <div className={`${READOUT_CLASS} border-t border-white/10 pt-2 text-[10px] text-accent`}>{badge}</div>
+      <div className={`${READOUT_CLASS} flex items-center gap-2 border-t border-white/[0.08] pt-2.5 text-[10px] text-accent`}>
+        <span className="size-1.5 rounded-full bg-accent/90" />
+        <span>{badge}</span>
+      </div>
+    </div>
+  );
+}
+
+function TerminalPanel({
+  header,
+  status,
+  lines,
+}: {
+  header: string;
+  status: string;
+  lines: { tag: string; text: string; highlight?: boolean }[];
+}) {
+  return (
+    <div className="overflow-hidden rounded-sm border border-white/[0.1] bg-black/55 font-mono text-[11px] backdrop-blur-xs max-sm:text-[10px] max-sm:backdrop-blur-none">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-white/[0.03] px-3.5 py-2 max-sm:px-3">
+        <div className="flex min-w-0 items-center gap-2 text-ink-3">
+          <span className="flex shrink-0 gap-1" aria-hidden="true">
+            <i className="size-1.5 rounded-full bg-white/25" />
+            <i className="size-1.5 rounded-full bg-white/25" />
+            <i className="size-1.5 rounded-full bg-accent/80" />
+          </span>
+          <span className="truncate text-[10px] tracking-[0.06em]">{header}</span>
+        </div>
+        <span className="shrink-0 text-[10px] text-accent">{status}</span>
+      </div>
+      <div className="grid gap-2 p-3.5 max-sm:p-3">
+        {lines.map((l) => (
+          <div
+            key={l.tag + l.text}
+            className={`flex gap-3 max-sm:gap-2 ${l.highlight ? "border-l-2 border-accent pl-3 text-ink max-sm:pl-2.5" : "text-ink-2"}`}
+          >
+            <span className={`shrink-0 text-[10px] ${l.highlight ? "text-accent" : "text-ink-4"}`}>{l.tag}</span>
+            <span className="min-w-0 break-words leading-relaxed">{l.text}</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -82,16 +151,18 @@ function ShoroShowcase({ slot }: { slot: number }) {
   }
   if (slot === 2) {
     return (
-      <div className="grid gap-2 border border-white/15 bg-black/60 p-3 font-mono text-[11px]">
-        <div className="flex items-center justify-between text-ink-3">
-          <span>TUTOR_STREAM // MEM0_ACTIVE</span>
-          <span className="text-accent">MASTERY 84%</span>
-        </div>
-        <div className="text-ink-2">Q: Explain Constitutional Amendment process under Article 368.</div>
-        <div className="border-l-2 border-accent/70 pl-2.5 text-ink">
-          Streaming concise rubric breakdown + weak-topic recall flashcards pinned to learner history.
-        </div>
-      </div>
+      <TerminalPanel
+        header="TUTOR_STREAM // MEM0_ACTIVE"
+        status="MASTERY 84%"
+        lines={[
+          { tag: "USR", text: "Explain Constitutional Amendment process under Article 368." },
+          {
+            tag: "AGT",
+            text: "Streaming concise rubric breakdown + weak-topic recall flashcards pinned to learner history.",
+            highlight: true,
+          },
+        ]}
+      />
     );
   }
   return (
@@ -107,39 +178,69 @@ function ShoroShowcase({ slot }: { slot: number }) {
   );
 }
 
-const SEAT_STATUS = [
-  "open", "busy", "busy", "open", "mine", "open",
+const SEAT_BASE = [
+  "open", "busy", "busy", "open", "open", "open",
   "busy", "open", "busy", "busy", "open", "busy",
   "open", "busy", "open", "open", "busy", "open",
 ] as const;
 
-function NearestLibraryShowcase({ slot }: { slot: number }) {
-  if (slot === 0) {
-    return (
-      <div className="grid gap-2.5 border border-white/15 bg-black/60 p-3">
-        <div className={`${READOUT_CLASS} flex justify-between text-[10px]`}>
-          <span className="text-ink-2">FLOOR A · SILENT HALL SEAT MAP</span>
-          <span className="text-accent">10/18 OPEN · LIVE</span>
-        </div>
-        <div className="grid grid-cols-6 gap-1.5 font-mono text-[10px]">
-          {SEAT_STATUS.map((st, idx) => {
-            const label = `${String.fromCharCode(65 + Math.floor(idx / 6))}${(idx % 6) + 1}`;
-            const cls =
-              st === "mine"
-                ? "border-accent bg-accent/25 text-ink font-semibold"
-                : st === "busy"
-                ? "border-white/10 bg-white/5 text-ink-4"
-                : "border-white/25 bg-black/50 text-ink-2";
-            return (
-              <div key={label} className={`grid place-items-center border py-1.5 ${cls}`}>
-                {label}
-              </div>
-            );
-          })}
-        </div>
+function InteractiveSeatMap() {
+  const [selected, setSelected] = useState(4);
+  const openCount = SEAT_BASE.filter((s) => s === "open").length;
+
+  return (
+    <div className="grid gap-3 rounded-sm border border-white/[0.08] bg-black/50 p-4 backdrop-blur-xs max-sm:p-3 max-sm:backdrop-blur-none">
+      <div className={`${READOUT_CLASS} flex flex-wrap items-center justify-between gap-2 text-[10px]`}>
+        <span className="text-ink-2">FLOOR A · SILENT HALL SEAT MAP</span>
+        <span className="text-accent">{openCount}/18 OPEN · TAP A SEAT</span>
       </div>
-    );
-  }
+      <div className="grid grid-cols-6 gap-1.5 font-mono text-[10px] max-sm:gap-1">
+        {SEAT_BASE.map((st, idx) => {
+          const label = `${String.fromCharCode(65 + Math.floor(idx / 6))}${(idx % 6) + 1}`;
+          const isMine = idx === selected;
+          const isBusy = st === "busy";
+          const cls = isMine
+            ? "border-accent bg-accent/25 text-ink font-semibold shadow-[0_0_16px_color-mix(in_oklab,var(--brand-accent)_28%,transparent)]"
+            : isBusy
+            ? "cursor-not-allowed border-white/[0.06] bg-white/[0.03] text-ink-4"
+            : "cursor-pointer border-white/20 bg-black/45 text-ink-2 hover:border-accent/60 hover:text-ink";
+          return (
+            <button
+              key={label}
+              className={`pointer-events-auto grid place-items-center border py-2 transition-all max-sm:py-2.5 ${cls}`}
+              disabled={isBusy}
+              onClick={() => setSelected(idx)}
+              type="button"
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] pt-2 font-mono text-[10px] text-ink-3">
+        <span>
+          SELECTED:{" "}
+          <strong className="text-accent">
+            {String.fromCharCode(65 + Math.floor(selected / 6))}
+            {(selected % 6) + 1}
+          </strong>{" "}
+          · REDIS HOLD 120S
+        </span>
+        <span className="flex items-center gap-3">
+          <span className="flex items-center gap-1">
+            <i className="size-1.5 border border-white/30 bg-transparent" /> Open
+          </span>
+          <span className="flex items-center gap-1">
+            <i className="size-1.5 bg-accent" /> Active
+          </span>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function NearestLibraryShowcase({ slot }: { slot: number }) {
+  if (slot === 0) return <InteractiveSeatMap />;
   if (slot === 1) {
     return (
       <MetricBars
@@ -190,28 +291,29 @@ function BrainrotShowcase({ slot }: { slot: number }) {
   }
   if (slot === 1) {
     return (
-      <div className="flex items-center gap-4 border border-white/15 bg-black/60 p-3">
-        <svg aria-hidden="true" className="size-16 shrink-0" viewBox="0 0 64 64">
-          <circle cx="32" cy="32" fill="none" r="25" stroke="rgba(255,255,255,0.12)" strokeWidth="6" />
+      <div className="flex items-center gap-5 rounded-sm border border-white/[0.08] bg-black/50 p-4 backdrop-blur-xs max-sm:flex-col max-sm:items-start max-sm:gap-3 max-sm:p-3 max-sm:backdrop-blur-none">
+        <svg aria-hidden="true" className="size-20 shrink-0" viewBox="0 0 64 64">
+          <circle cx="32" cy="32" fill="none" r="25" stroke="rgba(255,255,255,0.1)" strokeWidth="5.5" />
           <circle
             cx="32"
             cy="32"
             fill="none"
             r="25"
-            stroke="#ff2a3c"
+            stroke="var(--brand-accent)"
             strokeDasharray="157"
             strokeDashoffset="41"
             strokeLinecap="round"
-            strokeWidth="6"
+            strokeWidth="5.5"
+            style={{ filter: "drop-shadow(0 0 6px color-mix(in oklab, var(--brand-accent) 65%, transparent))" }}
             transform="rotate(-90 32 32)"
           />
-          <text fill="#f7f7f7" fontFamily="monospace" fontSize="13" textAnchor="middle" x="32" y="36">
+          <text fill="#f7f7f7" fontFamily="monospace" fontSize="13" fontWeight="600" textAnchor="middle" x="32" y="36">
             74%
           </text>
         </svg>
-        <div className="grid gap-1">
+        <div className="grid gap-1.5">
           <span className={`${READOUT_CLASS} text-[10px] text-accent`}>BRAINROT DRAIN METER</span>
-          <span className="font-body text-[13px] text-ink-2">
+          <span className="font-body text-[14px] leading-snug text-ink-2">
             Real-time dopamine fatigue gauge alerts before passive doomscrolling locks in.
           </span>
         </div>
@@ -220,34 +322,39 @@ function BrainrotShowcase({ slot }: { slot: number }) {
   }
   if (slot === 2) {
     return (
-      <div className="grid gap-2 border border-white/15 bg-black/60 p-3 font-mono text-[11px]">
-        <div className="flex justify-between">
-          <span className="text-ink-2">REELS GUARD</span>
-          <span className="text-accent">HARD STOP AT 30M [ON]</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-ink-2">SHORTS NUDGE</span>
-          <span className="text-ink">BREATH PAUSE [ACTIVE]</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-ink-2">PLAY STORE PKG</span>
-          <span className="text-ink-3">com.shivam.brainrot</span>
-        </div>
-      </div>
+      <TerminalPanel
+        header="GUARD_POLICY // ANDROID"
+        status="ENFORCED"
+        lines={[
+          { tag: "IG ", text: "REELS GUARD — HARD STOP AT 30M [ON]", highlight: true },
+          { tag: "YT ", text: "SHORTS NUDGE — BREATH PAUSE [ACTIVE]" },
+          { tag: "PKG", text: "com.shivam.brainrot · Google Play" },
+        ]}
+      />
     );
   }
   const bars = [45, 62, 54, 78, 86, 92, 95];
   const days = ["M", "T", "W", "T", "F", "S", "S"];
   return (
-    <div className="grid gap-2 border border-white/15 bg-black/60 p-3">
-      <div className={`${READOUT_CLASS} flex justify-between text-[10px]`}>
+    <div className="grid gap-3 rounded-sm border border-white/[0.08] bg-black/50 p-4 backdrop-blur-xs max-sm:p-3 max-sm:backdrop-blur-none">
+      <div className={`${READOUT_CLASS} flex flex-wrap justify-between gap-2 text-[10px]`}>
         <span className="text-ink-2">WEEKLY RECLAIMED FOCUS</span>
         <span className="text-accent">14-DAY STREAK</span>
       </div>
-      <div className="grid h-14 grid-cols-7 items-end gap-2 pt-1">
+      <div className="grid h-20 grid-cols-7 items-end gap-2.5 pt-1">
         {bars.map((pct, i) => (
-          <div key={days[i] + i} className="grid justify-items-center gap-1">
-            <div className="w-full bg-accent/80" style={{ height: `${Math.round(pct * 0.42)}px` }} />
+          <div key={days[i] + i} className="grid justify-items-center gap-1.5">
+            <div
+              className="w-full"
+              style={{
+                height: `${Math.round(pct * 0.56)}px`,
+                background:
+                  i >= 5
+                    ? "linear-gradient(180deg, var(--brand-accent), color-mix(in oklab, var(--brand-accent) 40%, transparent))"
+                    : "linear-gradient(180deg, rgba(232,236,239,0.75), rgba(232,236,239,0.22))",
+                boxShadow: i >= 5 ? "0 0 12px color-mix(in oklab, var(--brand-accent) 40%, transparent)" : undefined,
+              }}
+            />
             <span className="font-mono text-[9px] text-ink-3">{days[i]}</span>
           </div>
         ))}
@@ -259,15 +366,18 @@ function BrainrotShowcase({ slot }: { slot: number }) {
 function StrikesShowcase({ slot }: { slot: number }) {
   if (slot === 0) {
     return (
-      <div className="grid gap-2 border border-white/15 bg-black/60 p-3 font-mono text-[11px]">
-        <div className="flex justify-between text-ink-3">
-          <span>STRIKES ARENA // NODE + REACT</span>
-          <span className="text-accent">14/14 PASSED</span>
-        </div>
-        <div className="border-l-2 border-accent/70 pl-2.5 text-ink-2">
-          5,000+ active students solving DSA & full-stack assessments with 70% higher completion.
-        </div>
-      </div>
+      <TerminalPanel
+        header="STRIKES ARENA // JUDGE0 BATCH"
+        status="14/14 PASSED"
+        lines={[
+          { tag: "RUN", text: "Executing batched suite [14 cases] in single container..." },
+          {
+            tag: "OK ",
+            text: "5,000+ active learners solving DSA & full-stack assessments · +70% completion.",
+            highlight: true,
+          },
+        ]}
+      />
     );
   }
   if (slot === 1) {

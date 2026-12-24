@@ -11,7 +11,7 @@ import { pageMotionKey, PROJECT_BODY_CLASS, PROJECT_LEAD_CLASS, ProjectShell, Sl
 
 const DISPLAY_HEADLINE_CLASS = "font-display font-extralight leading-[0.95] tracking-[-0.03em] text-balance";
 const LINK_TITLE_CLASS =
-  "font-display text-[21px] leading-none font-extralight tracking-[-0.03em] underline decoration-accent/45 decoration-1 underline-offset-[0.2em] transition-colors group-hover:decoration-accent xl:text-[26px] max-md:text-[19px]";
+  "font-display text-[21px] leading-none font-extralight tracking-[-0.03em] underline decoration-accent/45 decoration-1 underline-offset-[0.2em] transition-colors group-hover:decoration-accent xl:text-[26px] max-md:break-all max-md:text-[17px]";
 
 function useCopyEmail() {
   const [copied, setCopied] = useState(false);
@@ -181,10 +181,10 @@ export function AboutPage(props: { index: number; leaving: boolean; onGone: () =
       }}
     >
       <article
-        className="grid grid-cols-12 gap-x-6 px-8 pb-[30vh] max-md:grid-cols-4 max-md:gap-x-4 max-md:px-5"
+        className="grid grid-cols-12 gap-x-6 px-8 pb-[30vh] max-md:grid-cols-4 max-md:gap-x-4 max-md:px-5 max-md:pb-[max(8rem,calc(env(safe-area-inset-bottom)+6rem))]"
         {...pageMotionKey("page")}
       >
-        <section className="col-span-5 col-start-8 grid min-h-[100vh] content-start justify-items-start pt-[26vh] max-md:col-span-4 max-md:col-start-1 max-md:pt-[52vh]">
+        <section className="col-span-5 col-start-8 grid min-h-[100vh] content-start justify-items-start pt-[26vh] max-md:col-span-4 max-md:col-start-1 max-md:min-h-0 max-md:pb-14 max-md:pt-[22vh]">
           <span hidden {...pageMotionKey("back")} />
           <span hidden {...pageMotionKey("media")} />
           <span className="overflow-hidden">

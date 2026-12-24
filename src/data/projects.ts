@@ -16,6 +16,7 @@ export interface ProjectDetailCopy {
   highlights: string[];
   tags: string[];
   captions: string[];
+  metrics: { value: string; label: string }[];
   client?: string;
   role: string;
   year: string;
@@ -97,6 +98,11 @@ export const PROJECT_COPY: Record<ProjectMeta["id"], ProjectDetailCopy> = {
     ],
     tags: ["MCP & AI Agents", "Agentic RAG", "Next.js 15 · Workers", "GraphQL · Mem0"],
     captions: ["MCP Multi-Agent Runtime", "Sub-3s Agentic RAG Mesh", "Mem0 Adaptive AI Tutor", "Dual REST + GraphQL Edge"],
+    metrics: [
+      { value: "<3s", label: "RAG Latency" },
+      { value: "50K+", label: "Edge Routes" },
+      { value: "20+", label: "GQL Resolvers" },
+    ],
     client: "Shoro AI (Canada · Remote)",
     role: "Full Stack Engineer (Current)",
     year: "Apr 2026 – Now",
@@ -114,6 +120,11 @@ export const PROJECT_COPY: Record<ProjectMeta["id"], ProjectDetailCopy> = {
     ],
     tags: ["Own Startup", "React Native · Expo", "Multi-Tenant SaaS", "Play Store"],
     captions: ["Interactive Seat-Map Engine", "Multi-Tenant Super Admin", "OTA Rive Festival System", "JWT + Redis + Gemini Core"],
+    metrics: [
+      { value: "10+", label: "Paying Hubs" },
+      { value: "91%", label: "Peak Fill" },
+      { value: "<180ms", label: "Seat Lock" },
+    ],
     client: "Own Startup",
     role: "Founder · Full Stack Mobile",
     year: "Aug 2026 – Now",
@@ -131,6 +142,11 @@ export const PROJECT_COPY: Record<ProjectMeta["id"], ProjectDetailCopy> = {
     ],
     tags: ["Google Play", "Android", "Habit Tracker", "Digital Wellbeing"],
     captions: ["Live Swipe Counter", "Real-Time Brainrot Meter", "Daily Caps & Smart Alerts", "Focus Analytics & Streaks"],
+    metrics: [
+      { value: "LIVE", label: "Google Play" },
+      { value: "4", label: "Apps Tracked" },
+      { value: "14D", label: "Focus Streak" },
+    ],
     client: "Google Play Release",
     role: "Creator · Mobile Engineer",
     year: "2026",
@@ -148,6 +164,11 @@ export const PROJECT_COPY: Record<ProjectMeta["id"], ProjectDetailCopy> = {
     ],
     tags: ["React.js · Node.js", "Microservices", "Judge0 · Docker", "5,000+ Users"],
     captions: ["Strikes Learning Platform", "Batched Judge0 Runner", "TP Stream Microservices", "Docker + Multi-Layer Cache"],
+    metrics: [
+      { value: "5K+", label: "Learners" },
+      { value: "-60%", label: "Judge0 Cost" },
+      { value: "800+", label: "Live Streams" },
+    ],
     client: "Coder Army (Remote)",
     role: "Full Stack Developer Intern",
     year: "Aug 2025 – Now",

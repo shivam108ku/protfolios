@@ -315,9 +315,24 @@ function useScrollParallax(ref: RefObject<HTMLElement | null>, onUpdate: (norm: 
   }, [ref]);
 }
 
+/** Precision L-shaped architectural corner ticks framing case-study panels. */
+function CornerBrackets({ accentOnHover = true }: { accentOnHover?: boolean }) {
+  const cls = accentOnHover
+    ? "border-white/25 transition-colors duration-300 group-hover/card:border-accent"
+    : "border-accent/60";
+  return (
+    <>
+      <span aria-hidden="true" className={`pointer-events-none absolute top-0 left-0 size-2.5 border-t border-l ${cls}`} />
+      <span aria-hidden="true" className={`pointer-events-none absolute top-0 right-0 size-2.5 border-t border-r ${cls}`} />
+      <span aria-hidden="true" className={`pointer-events-none absolute bottom-0 left-0 size-2.5 border-b border-l ${cls}`} />
+      <span aria-hidden="true" className={`pointer-events-none absolute right-0 bottom-0 size-2.5 border-r border-b ${cls}`} />
+    </>
+  );
+}
+
 function FallbackMediaAtmosphere({ seed, still }: { seed: number; still: boolean }) {
   const ref = useRef<HTMLSpanElement | null>(null);
-  const pos = `${30 + ((seed * 37) % 40)}% ${30 + ((seed * 53) % 40)}%`;
+  const pos = `${28 + ((seed * 37) % 44)}% ${28 + ((seed * 53) % 44)}%`;
 
   useEffect(() => {
     if (still || prefersReducedMotion() || !ref.current) return;
@@ -332,13 +347,16 @@ function FallbackMediaAtmosphere({ seed, still }: { seed: number; still: boolean
     <span ref={ref} className="absolute inset-0">
       <span
         className="absolute inset-0"
-        style={{ background: `radial-gradient(75% 85% at ${pos}, rgb(255 42 60 / 0.24), rgb(32 10 16 / 0.16) 55%, transparent 78%)` }}
+        style={{
+          background: `radial-gradient(75% 85% at ${pos}, color-mix(in oklab, var(--brand-accent) 20%, transparent), color-mix(in oklab, var(--brand-accent) 6%, transparent) 52%, transparent 78%)`,
+        }}
       />
       <span
-        className="absolute inset-0 opacity-55"
+        className="absolute inset-0 opacity-45"
         style={{
-          background: "radial-gradient(circle, rgb(255 90 105 / 0.72) 1.1px, transparent 1.7px) 0 0 / 7px 7px",
-          maskImage: `radial-gradient(circle at ${pos}, #000 0%, rgb(0 0 0 / 0.52) 32%, transparent 62%)`,
+          background:
+            "radial-gradient(circle, color-mix(in oklab, var(--brand-accent) 72%, white) 1px, transparent 1.7px) 0 0 / 10px 10px",
+          maskImage: `radial-gradient(circle at ${pos}, #000 0%, rgb(0 0 0 / 0.45) 35%, transparent 68%)`,
         }}
       />
     </span>
@@ -364,10 +382,14 @@ export function ProjectMediaFigure({
   const key = projectMediaKeys(index)[slot];
   const clip = key ? MEDIA_CLIPS[key] : undefined;
   const base = key ? `/media/${key}` : null;
-  const projCopy = PROJECT_COPY[PROJECTS[index].id];
+  const proj = PROJECTS[index];
+  const projCopy = PROJECT_COPY[proj.id];
   const [w, h] = clip ? [clip.width, clip.height] : ratio.split(":").map(Number);
   const caption = projCopy.captions?.[slot];
   const highlight = projCopy.highlights?.[slot];
+  const sepIdx = highlight ? highlight.indexOf(" — ") : -1;
+  const hTitle = sepIdx >= 0 ? highlight!.slice(0, sepIdx) : "";
+  const hBody = sepIdx >= 0 ? highlight!.slice(sepIdx + 3) : highlight ?? "";
   const bleed = clip?.kind === "video" ? 0 : PARALLAX_BLEED;
 
   useScrollParallax(figRef, (p) => {
@@ -377,10 +399,10 @@ export function ProjectMediaFigure({
   });
 
   return (
-    <figure ref={figRef} className={`grid gap-2.5 ${className}`} {...pageMotionKey("media")}>
+    <figure ref={figRef} className={`group/card grid gap-3 ${className}`} {...pageMotionKey("media")}>
       <div
-        className="relative overflow-hidden border border-white/10 bg-void"
-        style={clip ? { aspectRatio: `${w} / ${h}` } : { minHeight: 270 }}
+        className="relative overflow-hidden border border-white/[0.11] bg-[#06090f]/78 shadow-[0_24px_70px_-24px_rgba(0,0,0,0.85)] backdrop-blur-md transition-all duration-500 hover:border-accent/45 max-md:bg-[#06090f]/92 max-md:backdrop-blur-none"
+        style={clip ? { aspectRatio: `${w} / ${h}` } : { minHeight: 300 }}
       >
         <div ref={innerRef} className="absolute inset-0 will-change-transform" style={{ transform: `scale(${1 + bleed})` }}>
           {clip && base && (
@@ -388,36 +410,66 @@ export function ProjectMediaFigure({
           )}
           {!clip && <FallbackMediaAtmosphere seed={index * 7 + slot} still={still} />}
         </div>
+
+        {/* Crisp top accent hairline sheen on hover */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px opacity-45 transition-opacity duration-500 group-hover/card:opacity-100"
+          style={{
+            background: "linear-gradient(90deg, transparent, var(--brand-accent), transparent)",
+          }}
+        />
+        <CornerBrackets />
+
         {!clip && (
-          <div className="relative flex h-full min-h-[260px] flex-col justify-between gap-4 p-6 max-md:p-4">
-            <div className={`${READOUT_CLASS} flex justify-between gap-3 text-accent`}>
-              <span>
-                {PROJECTS[index].title} // {padIndex(slot)}
+          <div className="relative flex h-full min-h-[300px] flex-col justify-between gap-6 p-7 max-md:min-h-[260px] max-md:gap-5 max-md:p-5">
+            <div className={`${READOUT_CLASS} flex items-center justify-between gap-3 border-b border-white/[0.08] pb-3.5 text-[10px]`}>
+              <span className="flex items-center gap-2 text-accent">
+                <span className="size-1.5 rounded-full bg-accent shadow-[0_0_8px_var(--brand-accent)]" />
+                <span>
+                  {proj.title} // {padIndex(slot)}
+                </span>
               </span>
-              <span className="text-ink-3">{projCopy.what}</span>
+              <span className="text-ink-3">{caption ?? projCopy.what}</span>
             </div>
-            <ProjectVisualShowcase projectId={PROJECTS[index].id} slot={slot} />
+
+            <div className="my-auto">
+              <ProjectVisualShowcase projectId={proj.id} slot={slot} />
+            </div>
+
             {highlight && (
-              <p className="max-w-[42ch] font-body text-[15px] leading-[1.45] font-extralight text-ink max-md:text-[13px]">
-                {highlight}
-              </p>
+              <div className="grid gap-1 border-t border-white/[0.08] pt-4">
+                {hTitle && (
+                  <h3 className="font-display text-[21px] leading-tight font-extralight tracking-[-0.02em] text-ink max-md:text-[18px]">
+                    {hTitle}
+                  </h3>
+                )}
+                <p className="max-w-[54ch] font-body text-[14px] leading-[1.5] font-extralight text-ink-2 max-md:text-[13px]">
+                  {hBody}
+                </p>
+              </div>
             )}
           </div>
         )}
       </div>
       {caption && (
-        <figcaption className={`${READOUT_CLASS} flex justify-between gap-3 text-ink-2`}>
-          <span>{caption}</span>
-          <span className="text-accent">{padIndex(slot)}</span>
+        <figcaption className={`${READOUT_CLASS} flex items-center justify-between gap-3 px-0.5 text-[10px] text-ink-3`}>
+          <span>
+            <span className="mr-2 text-accent">▪</span>
+            {caption}
+          </span>
+          <span className="tabular-nums text-ink-4">
+            {padIndex(slot)} / {padIndex(Math.max(1, projCopy.highlights.length) - 1)}
+          </span>
         </figcaption>
       )}
     </figure>
   );
 }
 
-export const PROJECT_HEADING_CLASS = "font-display text-[28px] leading-none tracking-[-0.03em]";
-export const PROJECT_LEAD_CLASS = "font-body text-[20px] leading-[1.4] tracking-[-0.02em] max-md:text-[16px]";
-export const PROJECT_BODY_CLASS = "font-body text-[16px] leading-[1.5] font-extralight tracking-[-0.01em]";
+export const PROJECT_HEADING_CLASS = "font-display text-[32px] leading-[1.02] tracking-[-0.03em] xl:text-[38px]";
+export const PROJECT_LEAD_CLASS = "font-body text-[19px] leading-[1.45] tracking-[-0.02em] max-md:text-[16px]";
+export const PROJECT_BODY_CLASS = "font-body text-[15px] leading-[1.58] font-extralight tracking-[-0.01em]";
 
 export function ProjectFacts({ index, stacked = false }: { index: number; stacked?: boolean }) {
   const proj = PROJECTS[index];
@@ -425,57 +477,57 @@ export function ProjectFacts({ index, stacked = false }: { index: number; stacke
   const rows: [string, string][] = [
     ["Client", copy.client ?? proj.kind],
     ["Role", copy.role],
-    ["Year", copy.year],
+    ["Timeline", copy.year],
+    ["Track", copy.what],
   ];
 
   return (
-    <dl className={`${READOUT_CLASS} grid ${stacked ? "gap-5" : "grid-cols-[7rem_1fr] gap-y-1"}`}>
-      {rows.map(([label, value]) => {
-        const row = (
-          <>
-            <dt className="overflow-hidden text-ink-3">
-              <span className="block" {...pageMotionKey("facts")}>
-                {label}:
-              </span>
-            </dt>
-            <dd className="overflow-hidden">
-              <span className="block" {...pageMotionKey("facts")}>
-                {value}
-              </span>
-            </dd>
-          </>
-        );
-        return stacked ? (
-          <div key={label} className="grid gap-0.5">
-            {row}
-          </div>
-        ) : (
-          <Fragment key={label}>{row}</Fragment>
-        );
-      })}
+    <dl
+      className={`${READOUT_CLASS} grid w-full border-t border-white/10 text-[10px] ${
+        stacked ? "divide-y divide-white/[0.08]" : "divide-y divide-white/[0.08]"
+      }`}
+    >
+      {rows.map(([label, value]) => (
+        <div key={label} className="grid grid-cols-[5.8rem_1fr] items-baseline gap-2 py-2.5 max-md:grid-cols-[5.1rem_1fr]">
+          <dt className="overflow-hidden text-ink-4">
+            <span className="block" {...pageMotionKey("facts")}>
+              {label}
+            </span>
+          </dt>
+          <dd className="min-w-0 overflow-hidden break-words text-right text-ink-2">
+            <span className="block" {...pageMotionKey("facts")}>
+              {value}
+            </span>
+          </dd>
+        </div>
+      ))}
     </dl>
   );
 }
 
 export function ProjectMetaTags({ live, tags }: { live?: string; tags: string[] }) {
-  const chipCls = `${READOUT_CLASS} ${TEXT_TRIM_CLASS} block border px-2.5 py-1`;
+  const chipCls = `${READOUT_CLASS} ${TEXT_TRIM_CLASS} block border px-2.5 py-1 text-[10px]`;
   return (
-    <div className="flex flex-wrap gap-2.5" {...pageMotionKey("meta")}>
+    <div className="grid w-full justify-items-start gap-4" {...pageMotionKey("meta")}>
       {live && (
         <a
-          className={`${chipCls} group pointer-events-auto border-ink bg-ink text-void`}
+          className={`${READOUT_CLASS} group pointer-events-auto inline-flex items-center gap-2.5 border border-accent bg-accent px-4 py-2.5 text-[11px] font-medium text-void transition-all hover:bg-transparent hover:text-accent hover:shadow-[0_0_24px_color-mix(in_oklab,var(--brand-accent)_28%,transparent)]`}
           href={live}
           rel="noreferrer"
           target="_blank"
         >
-          <SlideRevealLabel text="Live site ↗" />
+          <SlideRevealLabel text="Launch Live Site ↗" />
         </a>
       )}
-      {tags.map((t) => (
-        <span key={t} className={`${chipCls} border-white/20 text-ink-2`}>
-          {t}
-        </span>
-      ))}
+      {tags.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {tags.map((t) => (
+            <span key={t} className={`${chipCls} border-white/15 bg-white/[0.03] text-ink-2`}>
+              {t}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -483,32 +535,62 @@ export function ProjectMetaTags({ live, tags }: { live?: string; tags: string[] 
 export function BackToIndexLink({ className = "" }: { className?: string }) {
   return (
     <button
-      className={`${READOUT_CLASS} group pointer-events-auto flex cursor-pointer gap-2 overflow-hidden ${className}`}
+      className={`${READOUT_CLASS} group pointer-events-auto inline-flex cursor-pointer items-center gap-2.5 overflow-hidden border border-white/15 bg-black/45 px-3 py-1.5 text-[10px] text-ink-2 backdrop-blur-xs transition-colors hover:border-accent/65 hover:text-ink ${className}`}
       onClick={goHome}
       type="button"
     >
       <span className="block" {...pageMotionKey("back")}>
-        <SlideRevealLabel text="← To index" />
+        <SlideRevealLabel text="← Index" />
       </span>
+      <span className="border-l border-white/15 pl-2 text-[9px] text-ink-4 max-md:hidden">ESC</span>
     </button>
   );
 }
 
 export function ProjectSidebar({ index }: { index: number }) {
   const proj = PROJECTS[index];
-  const { headline, line, live, tags = [] } = PROJECT_COPY[proj.id];
+  const copy = PROJECT_COPY[proj.id];
+  const { headline, line, live, tags = [], metrics } = copy;
 
   return (
-    <aside className="sticky top-[18vh] col-span-3 col-start-2 grid content-start justify-items-start gap-7 self-start max-md:static max-md:col-span-4 max-md:col-start-1 max-md:gap-6">
-      <div className="grid justify-items-start gap-5">
-        <BackToIndexLink className="mb-3" />
-        <h1 className={PROJECT_HEADING_CLASS} {...pageMotionKey("title")}>
+    <aside className="sticky top-[16vh] col-span-4 col-start-1 grid content-start justify-items-start gap-6 self-start pr-4 max-md:static max-md:col-span-4 max-md:col-start-1 max-md:pr-0">
+      {/* Giant subtle ghost numeral behind the case-study header */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none font-counter -mb-14 -ml-1 select-none text-[108px] leading-none tracking-[-0.04em] text-accent/[0.11] xl:text-[132px]"
+      >
+        {padIndex(index)}
+      </span>
+
+      <div className="relative grid justify-items-start gap-4">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <BackToIndexLink />
+          <span className={`${READOUT_CLASS} inline-flex items-center gap-1.5 border border-accent/40 bg-accent/[0.08] px-2.5 py-1.5 text-[10px] text-accent`}>
+            <span className="size-1.5 rounded-full bg-accent shadow-[0_0_8px_var(--brand-accent)]" />
+            {proj.kind}
+          </span>
+        </div>
+
+        <h1 className={`${PROJECT_HEADING_CLASS} mt-1 text-balance text-ink`} {...pageMotionKey("title")}>
           {headline ?? proj.title}
         </h1>
-        <p className={`${headline ? `${PROJECT_BODY_CLASS} text-ink-2` : `${PROJECT_LEAD_CLASS} text-ink-2`}`} {...pageMotionKey("text")}>
+        <p className={`${PROJECT_BODY_CLASS} max-w-[38ch] text-ink-2`} {...pageMotionKey("text")}>
           {line}
         </p>
       </div>
+
+      {/* Key impact metric KPI strip */}
+      <div className="grid w-full grid-cols-3 divide-x divide-white/10 border border-white/10 bg-white/[0.025] backdrop-blur-xs" {...pageMotionKey("facts")}>
+        {metrics.map((m) => (
+          <div key={m.label} className="grid gap-1 px-3 py-3">
+            <span className="font-counter text-[22px] leading-none tracking-[-0.02em] text-accent xl:text-[26px]">
+              {m.value}
+            </span>
+            <span className={`${READOUT_CLASS} text-[9px] leading-tight text-ink-3`}>{m.label}</span>
+          </div>
+        ))}
+      </div>
+
       <ProjectFacts index={index} />
       {live || tags.length > 0 ? (
         <ProjectMetaTags live={live} tags={tags} />
@@ -523,10 +605,10 @@ export function ProjectScrollCue() {
   return (
     <div className="pointer-events-none absolute right-8 bottom-6 left-8 grid grid-cols-12 gap-x-6 max-md:hidden">
       <span
-        className={`${READOUT_CLASS} col-span-3 col-start-7 overflow-hidden text-ink-3 transition-opacity duration-300 group-data-[scrolled]/project:opacity-0`}
+        className={`${READOUT_CLASS} col-span-3 col-start-6 overflow-hidden text-[10px] text-ink-3 transition-opacity duration-300 group-data-[scrolled]/project:opacity-0`}
       >
         <span className="block" {...pageMotionKey("cue")}>
-          ↓ Scroll down
+          <span className="mr-1.5 text-accent">↓</span>Scroll to explore architecture
         </span>
       </span>
     </div>
@@ -536,20 +618,34 @@ export function ProjectScrollCue() {
 export function ProjectInquiryCTA({ className = "" }: { className?: string }) {
   return (
     <section
-      className={`grid justify-items-start gap-4 border-l-2 border-accent bg-white/[0.02] py-5 pl-6 pr-6 ${className}`}
+      className={`group/card relative grid justify-items-start gap-5 overflow-hidden border border-white/[0.12] bg-[#06090f]/82 p-8 backdrop-blur-md transition-colors hover:border-accent/45 max-md:bg-[#06090f]/92 max-md:p-5 max-md:backdrop-blur-none ${className}`}
       {...pageMotionKey("next")}
     >
-      <span className={`${READOUT_CLASS} text-accent`}>▪ Open for work · Collaborations</span>
-      <p className={PROJECT_HEADING_CLASS}>Got a project like this in mind?</p>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-60"
+        style={{
+          background:
+            "radial-gradient(65% 90% at 100% 0%, color-mix(in oklab, var(--brand-accent) 16%, transparent), transparent 65%)",
+        }}
+      />
+      <CornerBrackets accentOnHover={false} />
+      <span className={`${READOUT_CLASS} relative inline-flex items-center gap-2 text-[10px] text-accent`}>
+        <span className="size-1.5 animate-pulse rounded-full bg-accent shadow-[0_0_8px_var(--brand-accent)]" />
+        Open for Full Stack, AI & 3D Web collaborations
+      </span>
+      <p className={`${PROJECT_HEADING_CLASS} relative max-w-[18ch] text-ink`}>
+        Want to build something this sharp?
+      </p>
       <button
-        className={`${READOUT_CLASS} pointer-events-auto cursor-pointer border border-accent bg-accent/15 px-4 py-2.5 text-ink transition-colors hover:bg-accent hover:text-void`}
+        className={`${READOUT_CLASS} relative pointer-events-auto cursor-pointer border border-accent bg-accent px-5 py-3 text-[11px] font-medium text-void transition-all hover:bg-transparent hover:text-accent hover:shadow-[0_0_24px_color-mix(in_oklab,var(--brand-accent)_26%,transparent)]`}
         onClick={openAbout}
         onPointerDown={(e) => pulsePress(e.currentTarget)}
         onPointerEnter={(e) => hoverInvert(e.currentTarget, true)}
         onPointerLeave={(e) => hoverInvert(e.currentTarget, false)}
         type="button"
       >
-        Start a project →
+        Start a conversation →
       </button>
     </section>
   );
@@ -558,36 +654,27 @@ export function ProjectInquiryCTA({ className = "" }: { className?: string }) {
 export function NextProjectPreview({
   index,
   className = "",
-  columns = 3,
 }: {
   index: number;
   className?: string;
   columns?: number;
 }) {
   const nextIdx = (index + 1) % PROJECTS.length;
+  const nextProj = PROJECTS[nextIdx];
+  const nextCopy = PROJECT_COPY[nextProj.id];
   const clip = getClipAtSlot(nextIdx, 0);
-  const style = {
-    "--preview": `calc((100% - 120px) / 6 * ${columns} + ${(columns - 1) * 24}px)`,
-    ...(clip ? { aspectRatio: `${clip.media.width} / ${clip.media.height}` } : { minHeight: 220 }),
-  } as unknown as React.CSSProperties;
 
   return (
     <button
-      className={`group grid w-full cursor-pointer justify-items-start text-left ${className}`}
+      className={`group/card relative grid w-full cursor-pointer overflow-hidden border border-white/[0.11] bg-[#06090f]/80 text-left backdrop-blur-md transition-all duration-500 hover:border-accent/60 max-md:bg-[#06090f]/92 max-md:backdrop-blur-none ${className}`}
       onClick={() => selectProjectIndex(index + 1)}
       type="button"
       {...pageMotionKey("next")}
     >
-      <span className={`${READOUT_CLASS} text-ink-3`}>
-        <SlideRevealLabel text="Next project" />
-      </span>
-      <span className={`${PROJECT_HEADING_CLASS} mt-3`}>{PROJECTS[nextIdx].title}</span>
-      <span
-        className="relative mt-8 block w-[var(--preview)] overflow-hidden border border-white/10 bg-void max-md:mt-6 max-md:w-full"
-        style={style}
-      >
-        {clip ? (
-          <span className="absolute inset-0 transition-transform duration-[1600ms] ease-[cubic-bezier(0.19,1,0.22,1)] group-hover:scale-[1.04]">
+      <CornerBrackets />
+      {clip ? (
+        <span className="relative block aspect-[16/9] w-full overflow-hidden">
+          <span className="absolute inset-0 transition-transform duration-[1600ms] ease-[cubic-bezier(0.19,1,0.22,1)] group-hover/card:scale-[1.04]">
             <ProgressiveMedia
               base={clip.base}
               kind={clip.media.kind}
@@ -595,24 +682,50 @@ export function NextProjectPreview({
               still={prefersReducedMotion()}
             />
           </span>
-        ) : (
-          <span className="relative block">
-            <span className="pointer-events-none absolute inset-0">
-              <FallbackMediaAtmosphere seed={(index + 1) * 11} still={prefersReducedMotion()} />
+        </span>
+      ) : (
+        <span className="relative grid w-full gap-5 p-7 max-md:p-5">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background: `radial-gradient(70% 90% at 100% 100%, ${nextProj.accent}26, transparent 62%)`,
+            }}
+          />
+          <span className="relative flex items-start justify-between gap-4">
+            <span className="grid gap-2">
+              <span className={`${READOUT_CLASS} text-[10px] text-ink-3`}>
+                <SlideRevealLabel text={`Next Case Study · ${padIndex(nextIdx)}`} />
+              </span>
+              <span className="font-display text-[38px] leading-none tracking-[-0.03em] text-ink transition-colors group-hover/card:text-accent max-md:text-[28px]">
+                {nextProj.title}
+              </span>
+              <span className="max-w-[44ch] font-body text-[14px] leading-snug font-extralight text-ink-2">
+                {nextCopy.headline}
+              </span>
             </span>
-            <span className="relative flex flex-col justify-between gap-4 p-5">
-              <span className="font-body text-[15px] leading-[1.4] font-extralight text-ink">
-                {PROJECT_COPY[PROJECTS[nextIdx].id].headline}
-              </span>
-              <ProjectVisualShowcase projectId={PROJECTS[nextIdx].id} slot={0} />
-              <span className={`${READOUT_CLASS} flex items-center justify-between border-t border-white/10 pt-3 text-ink-2`}>
-                <span>{PROJECT_COPY[PROJECTS[nextIdx].id].what}</span>
-                <span className="text-accent">Open →</span>
-              </span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none shrink-0 font-counter text-[64px] leading-none tracking-[-0.04em] max-md:text-[42px]"
+              style={{ color: `${nextProj.accent}38` }}
+            >
+              {padIndex(nextIdx)}
             </span>
           </span>
-        )}
-      </span>
+
+          <span className="relative mt-1 flex items-center justify-between border-t border-white/[0.08] pt-4 text-[10px]">
+            <span className={`${READOUT_CLASS} text-ink-3`}>
+              {nextCopy.what} · {nextCopy.year}
+            </span>
+            <span
+              className={`${READOUT_CLASS} inline-flex items-center gap-2 transition-transform duration-300 group-hover/card:translate-x-1`}
+              style={{ color: nextProj.accent }}
+            >
+              Open case study →
+            </span>
+          </span>
+        </span>
+      )}
     </button>
   );
 }
@@ -672,6 +785,7 @@ export function ProjectShell({
   const rootRef = useRef<HTMLDivElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const scrollerRef = useRef<HTMLDivElement | null>(null);
+  const progressBarRef = useRef<HTMLSpanElement | null>(null);
   const { blur, dim, scrollLerp, ...tlOpts } = projectPageControls.use();
   const [elapsedSinceOpen] = useState(() => performance.now() - getOpenedAt());
   const openLanding = getOpenLandingMs(projectOpenControls.use());
@@ -739,7 +853,11 @@ export function ProjectShell({
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
     const max = Math.max(1, el.scrollHeight - el.clientHeight);
-    emitScrollProgress(el.scrollTop / max);
+    const pct = el.scrollTop / max;
+    emitScrollProgress(pct);
+    if (progressBarRef.current) {
+      progressBarRef.current.style.transform = `scaleX(${Math.min(1, Math.max(0, pct))})`;
+    }
     rootRef.current?.toggleAttribute("data-scrolled", el.scrollTop > 8);
     const clamped = Math.min(Math.max(0, el.scrollTop), max);
     const reset = leaving || switching || clamped <= 48 || performance.now() < tuckGate;
@@ -750,15 +868,15 @@ export function ProjectShell({
 
   const veilStyle: React.CSSProperties = veil
     ? {
-        backdropFilter: veil.blur > 0 ? `blur(${veil.blur}px)` : undefined,
+        backdropFilter: veil.blur > 0 ? `blur(${veil.blur}px) saturate(130%)` : undefined,
         background:
           veil.centre >= 1
-            ? `rgb(0 0 0 / ${veil.dim})`
-            : `linear-gradient(90deg, rgb(0 0 0 / ${veil.dim}), rgb(0 0 0 / ${veil.dim * veil.centre}) 50%, rgb(0 0 0 / ${veil.dim}))`,
+            ? `rgb(4 6 10 / ${veil.dim})`
+            : `linear-gradient(90deg, rgb(4 6 10 / ${veil.dim}), rgb(4 6 10 / ${veil.dim * veil.centre}) 50%, rgb(4 6 10 / ${veil.dim}))`,
       }
     : {
-        backdropFilter: `blur(${blur}px)`,
-        background: `rgb(0 0 0 / ${dim})`,
+        backdropFilter: `blur(${Math.max(14, blur)}px) saturate(130%)`,
+        background: `radial-gradient(65% 55% at 15% 20%, color-mix(in oklab, var(--brand-accent) 12%, transparent), transparent 65%), rgb(4 6 10 / ${Math.max(0.42, dim)})`,
       };
 
   return (
@@ -767,6 +885,13 @@ export function ProjectShell({
         className={veil ? "absolute inset-0" : "absolute inset-0 max-md:hidden"}
         style={veilStyle}
         {...pageMotionKey("veil")}
+      />
+      {/* Live reading progress line synced to project accent */}
+      <span
+        ref={progressBarRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[2px] origin-left bg-accent shadow-[0_0_12px_var(--brand-accent)]"
+        style={{ transform: "scaleX(0)" }}
       />
       {veil?.scrolled ? (
         <div
@@ -779,7 +904,7 @@ export function ProjectShell({
       <div ref={bodyRef} className="absolute inset-0">
         <div
           ref={scrollerRef}
-          className="pointer-events-auto absolute inset-0 overflow-y-auto overscroll-contain [scrollbar-width:none]"
+          className="pointer-events-auto absolute inset-0 overflow-x-hidden overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] [scrollbar-width:none]"
           onScroll={handleScroll}
         >
           <div className="min-h-full">{children}</div>

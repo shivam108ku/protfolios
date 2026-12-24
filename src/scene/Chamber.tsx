@@ -725,10 +725,10 @@ interface MatterShapeDef {
 }
 
 const MATTER_SHAPES: MatterShapeDef[] = [
-  { id: "shoro", label: "Shoro AI", source: { kind: "shoroAgentChip" }, scale: 1.0, rotation: [0.22, -0.24, 0], shading: { shadow: 0.45, shadowSoftness: 0.55, shadowFrom: 0.08, grain: 0.22, breathe: 0.08, glints: 1 } },
-  { id: "nearestLibrary", label: "Nearest Library", source: { kind: "librarySeatMap" }, scale: 1.04, rotation: [0.42, -0.32, 0], shading: { shadow: 0.36, shadowSoftness: 0.6, shadowFrom: 0.12, grain: 0.16, breathe: 0.06, glints: 0.9 } },
-  { id: "brainrot", label: "BrainRot", source: { kind: "brainrotStopScroll" }, scale: 1.02, rotation: [0.06, -0.22, 0.04], shading: { shadow: 0.38, shadowSoftness: 0.6, shadowFrom: 0.1, grain: 0.18, breathe: 0.08, glints: 1 } },
-  { id: "strikes", label: "Strikes", source: { kind: "strikesCodeBolt" }, scale: 1.0, rotation: [0.08, -0.18, 0], shading: { shadow: 0.36, shadowSoftness: 0.58, shadowFrom: 0.1, grain: 0.18, breathe: 0.06, glints: 1 } },
+  { id: "shoro", label: "Shoro AI", source: { kind: "shoroAgentChip" }, scale: 1.02, rotation: [0.18, -0.2, 0], shading: { shadow: 0.42, shadowSoftness: 0.55, shadowFrom: 0.08, grain: 0.18, breathe: 0.05, glints: 1 } },
+  { id: "nearestLibrary", label: "Nearest Library", source: { kind: "librarySeatMap" }, scale: 1.04, rotation: [0.38, -0.3, 0], shading: { shadow: 0.34, shadowSoftness: 0.58, shadowFrom: 0.12, grain: 0.14, breathe: 0.04, glints: 0.9 } },
+  { id: "brainrot", label: "BrainRot", source: { kind: "brainrotStopScroll" }, scale: 1.03, rotation: [0.05, -0.2, 0.03], shading: { shadow: 0.36, shadowSoftness: 0.56, shadowFrom: 0.1, grain: 0.15, breathe: 0.05, glints: 1 } },
+  { id: "strikes", label: "Strikes", source: { kind: "strikesCodeBolt" }, scale: 1.04, rotation: [0.06, -0.14, 0], shading: { shadow: 0.34, shadowSoftness: 0.56, shadowFrom: 0.1, grain: 0.15, breathe: 0.04, glints: 1 } },
 ];
 
 const CURTAIN_SHOW_DEFAULTS = {
@@ -1311,63 +1311,48 @@ function sampleBrainrotStopScrollMesh(count: number) {
 }
 
 /**
- * 04 — Strikes (Coder Army): Layered Terminal Runner Frame, Chamfered < > Code Brackets & Multi-Faceted Strike Bolt.
+ * 04 — Strikes (Coder Army): Razor-clean iconic < > Code Brackets framing a bold extruded Lightning Strike Bolt.
+ * Top/bottom bars removed so the < ⚡ > silhouette never merges into a boxy outline.
  */
 function sampleStrikesCodeBoltMesh(count: number) {
   const parts: THREE.BufferGeometry[] = [];
 
-  // Stepped rear Judge0 execution container terminal frame
-  const railTop = new THREE.BoxGeometry(1.48, 0.1, 0.09);
-  railTop.translate(0, 0.56, -0.24);
-  const railBot = new THREE.BoxGeometry(1.48, 0.1, 0.09);
-  railBot.translate(0, -0.56, -0.24);
-  parts.push(railTop, railBot);
-
-  // 3 subtle terminal status dots on top header rail
-  for (let i = 0; i < 3; i++) {
-    const dot = new THREE.CylinderGeometry(0.032, 0.032, 0.06, 12);
-    dot.rotateX(Math.PI * 0.5);
-    dot.translate(-0.56 + i * 0.11, 0.56, -0.17);
-    parts.push(dot);
-  }
-
-  // Stacked code execution progress bars in the rear plane
-  const barWidths = [0.85, 0.58, 0.96, 0.72];
-  for (let i = 0; i < barWidths.length; i++) {
-    const row = new THREE.BoxGeometry(barWidths[i], 0.055, 0.04);
-    row.translate(-0.18 + (1 - barWidths[i]) * -0.12, 0.28 - i * 0.18, -0.24);
-    parts.push(row);
-  }
-
-  // Crisp extruded left '<' and right '>' code brackets in bold foreground relief
+  // Bold sculpted left '<' and right '>' code brackets cleanly separated from the bolt
   for (const side of [-1, 1] as const) {
     const brk = new THREE.Shape();
-    brk.moveTo(side * 0.18, 0.48);
-    brk.lineTo(side * 0.36, 0.48);
+    brk.moveTo(side * 0.36, 0.54);
+    brk.lineTo(side * 0.56, 0.54);
+    brk.lineTo(side * 0.94, 0);
+    brk.lineTo(side * 0.56, -0.54);
+    brk.lineTo(side * 0.36, -0.54);
     brk.lineTo(side * 0.72, 0);
-    brk.lineTo(side * 0.36, -0.48);
-    brk.lineTo(side * 0.18, -0.48);
-    brk.lineTo(side * 0.52, 0);
     brk.closePath();
 
-    const brkGeo = extrudeCentered(brk, 0.13, 0.02, 1);
-    brkGeo.translate(side * 0.18, 0, 0.04);
+    const brkGeo = extrudeCentered(brk, 0.16, 0.024, 1);
+    brkGeo.translate(side * 0.06, 0, -0.02);
     parts.push(brkGeo);
   }
 
-  // Sharp beveled high-voltage Lightning Strike Bolt slicing right through center
+  // Heroic thick multi-faceted Lightning Strike Bolt pushed cleanly forward in Z
   const boltShape = new THREE.Shape();
-  boltShape.moveTo(0.14, 0.78);
-  boltShape.lineTo(-0.32, 0.03);
-  boltShape.lineTo(0.03, 0.03);
-  boltShape.lineTo(-0.18, -0.78);
-  boltShape.lineTo(0.34, -0.02);
-  boltShape.lineTo(-0.02, -0.02);
+  boltShape.moveTo(0.18, 0.86);
+  boltShape.lineTo(-0.34, 0.05);
+  boltShape.lineTo(0.04, 0.05);
+  boltShape.lineTo(-0.2, -0.86);
+  boltShape.lineTo(0.36, -0.03);
+  boltShape.lineTo(-0.02, -0.03);
   boltShape.closePath();
 
-  const bolt = extrudeCentered(boltShape, 0.16, 0.032, 1);
+  const bolt = extrudeCentered(boltShape, 0.2, 0.038, 1);
   bolt.translate(0, 0, 0.18);
   parts.push(bolt);
+
+  // Subtle recessed diagonal slash accents flanking top-left / bottom-right behind bolt for depth
+  const backBarTop = new THREE.BoxGeometry(0.42, 0.045, 0.05);
+  backBarTop.translate(0, 0.66, -0.26);
+  const backBarBot = new THREE.BoxGeometry(0.42, 0.045, 0.05);
+  backBarBot.translate(0, -0.66, -0.26);
+  parts.push(backBarTop, backBarBot);
 
   return sampleSolidParts(parts, count);
 }
@@ -1447,21 +1432,21 @@ const CURTAIN_DEFAULTS = {
   splashUp: 3,
   splashLife: 1.2,
   impactDecay: 3,
-  particleSize: 0.034,
-  sizeVariation: 0.24,
-  lightColor: "#eef4ff",
-  darkColor: "#0a0f18",
+  particleSize: 0.043,
+  sizeVariation: 0.2,
+  lightColor: "#ffffff",
+  darkColor: "#05070c",
   fastColor: "#38e8ff",
   matterOpacity: 1,
-  matterGlow: 0.14,
-  wrap: 0.06,
-  sphereShading: 0.62,
+  matterGlow: 0.3,
+  wrap: 0.08,
+  sphereShading: 0.65,
   topColor: "#FFFFFF",
-  topIntensity: 1.38,
-  rainFill: 0.07,
+  topIntensity: 1.65,
+  rainFill: 0.08,
   bounce: 0.06,
   warmColor: "#FFE2D8",
-  warmIntensity: 0.52,
+  warmIntensity: 0.72,
   warmAzimuth: 0.615,
   warmElevation: -14,
   coolColor: "#A9C0E4",
@@ -1475,28 +1460,28 @@ const CURTAIN_DEFAULTS = {
   fastVariation: 0.65,
   fastShading: 0.12,
   blurFade: 0.35,
-  contrast: 1.56,
-  facingShade: 0.78,
-  heightShade: 0.28,
-  grain: 0.1,
-  grainLight: 0.85,
+  contrast: 1.72,
+  facingShade: 0.85,
+  heightShade: 0.2,
+  grain: 0.09,
+  grainLight: 0.88,
   solidGrains: false,
   flightShade: 0.45,
   flightScale: 0.8,
   flightCover: 0.55,
   flightEdge: 0.45,
   flightHot: 1,
-  idleGlint: 0.55,
-  idleGlintFrom: 0.24,
-  formSize: 4.65,
-  formHeight: 4.95,
+  idleGlint: 0.65,
+  idleGlintFrom: 0.22,
+  formSize: 5.68,
+  formHeight: 5.25,
   facing: 0.125,
   spin: 0,
-  swing: 0.13,
+  swing: 0.14,
   swingSpeed: 0.42,
-  breathe: 0.045,
-  breatheSpeed: 1.25,
-  breatheScale: 3.2,
+  breathe: 0.032,
+  breatheSpeed: 1.2,
+  breatheScale: 3.0,
   stagger: 0.7,
   sweep: 0.7,
   sweepFrom: 1,
