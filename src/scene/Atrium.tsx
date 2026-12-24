@@ -684,7 +684,7 @@ class HighlightOnlyLightingModel extends THREE.PhysicalLightingModel {
   }
 }
 
-const probeRT = new THREE.CubeRenderTarget(256, { type: THREE.HalfFloatType });
+const probeRT = new THREE.CubeRenderTarget(32, { type: THREE.HalfFloatType });
 probeRT.texture.name = "output";
 const probeCamera = new THREE.CubeCamera(0.1, 1000, probeRT);
 if (!isWireOnly) {
@@ -1750,7 +1750,7 @@ const dustShader = defineShaderMaterial({
 });
 
 export function DustField() {
-  const count = Math.round(4000 * quality.moteScale);
+  const count = Math.round(1800 * quality.moteScale);
   const { material, uniforms } = dustShader.use({ count });
   const ref = useRef<THREE.Sprite | null>(null);
   useLayoutEffect(() => (ref.current ? registerProbeHidden(ref.current) : undefined), []);
@@ -1805,7 +1805,7 @@ function isHierarchyVisible(obj: THREE.Object3D | null) {
 }
 
 export function FogLamp() {
-  const moteCount = Math.round(800 * quality.moteScale);
+  const moteCount = Math.round(400 * quality.moteScale);
   const { material, uniforms } = fogLampShader.use({ moteCount });
   const groupRef = useRef<THREE.Group | null>(null);
   const spriteRef = useRef<THREE.Sprite | null>(null);
@@ -1954,7 +1954,7 @@ export function LightShafts() {
 }
 
 function LightShaftsInner() {
-  const moteCount = Math.round(1500 * quality.moteScale);
+  const moteCount = Math.round(600 * quality.moteScale);
   const { material, extras, uniforms } = lightShaftShader.use({ moteCount });
   const { sunAzimuth, sunElevation } = environmentControls.use();
   const groupRef = useRef<THREE.Group | null>(null);
@@ -2067,7 +2067,7 @@ const mistShader = defineShaderMaterial({
 });
 
 export function MistField() {
-  const count = Math.round(70 * quality.moteScale * quality.mistScale);
+  const count = Math.round(32 * quality.moteScale * quality.mistScale);
   const mistReveal = useMemo(() => uniform(1), []);
   const { material } = mistShader.use({ count, revealUniform: mistReveal });
   const ref = useRef<THREE.Sprite | null>(null);
@@ -2276,7 +2276,7 @@ function createGridShader(id: string, name: string, defaults: Record<string, any
       let bgAlpha: any = undefined;
       if (refl) {
         const depth = refl.getDepthNode().r;
-        const blurred = hashBlurNode(refl, 0.005, 45);
+        const blurred = hashBlurNode(refl, 0.005, 12);
         const mask = clamp(blurred.a.mul(depth), 0, 0.1);
         bgCol = mix(refl.rgb, blurred.rgb, mask).mul(u.reflection).add(u.groundColor);
         bgAlpha = smoothstep(u.reflectionDepth, float(1), depth).oneMinus().mul(u.reflectionOpacity);

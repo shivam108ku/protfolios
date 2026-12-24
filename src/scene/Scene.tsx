@@ -1,10 +1,10 @@
-import { useMemo, type ReactNode, useEffect, useSyncExternalStore } from "react";
+import { useMemo, useRef, type ReactNode, useEffect, useSyncExternalStore } from "react";
 import { Canvas, extend, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three/webgpu";
 import { createGripChannel, type GripChannel } from "../motion/ui";
 import { ControlsProvider, useControlValues, useSetControlValue } from "../state/controls";
 import { getMarkSources, publishProjectedMarks, type ProjectedMark } from "../state/marks";
-import { forceWebGL, quality, runtimeStore, useQualityValue } from "../state/quality";
+import { forceWebGL, quality, runtimeStore, useQualityValue, warmup } from "../state/quality";
 import {
   BlueprintGrid,
   DustField,
@@ -88,6 +88,51 @@ function DprSync() {
   return null;
 }
 
+/** Dynamically steps DPR down (and disables bloom if severely struggling) to keep weak GPUs smooth. */
+function AdaptiveDprGovernor() {
+  const stateRef = useRef({ frames: 0, elapsed: 0, rung: 0, cooldown: 3.0 });
+
+  useFrame((_, rawDt) => {
+    if (!warmup.ready || (typeof document !== "undefined" && document.hidden)) return;
+    const dt = Math.min(rawDt, 0.25);
+    const st = stateRef.current;
+    if (st.cooldown > 0) {
+      st.cooldown -= dt;
+      return;
+    }
+    st.frames += 1;
+    st.elapsed += dt;
+    if (st.elapsed < 1.8) return;
+
+    const avgMs = (st.elapsed / Math.max(1, st.frames)) * 1000;
+    st.frames = 0;
+    st.elapsed = 0;
+
+    if (avgMs > 30 && st.rung < 3) {
+      st.rung += 1;
+      st.cooldown = 2.0;
+      const cur = runtimeStore.get();
+      if (st.rung === 1) {
+        runtimeStore.set({ dprOverride: Math.min(quality.dpr, 0.85), rung: 1 });
+      } else if (st.rung === 2) {
+        runtimeStore.set({
+          dprOverride: Math.min(quality.dpr, 0.72),
+          rung: 2,
+          lowered: { ...cur.lowered, bloom: false },
+        });
+      } else {
+        runtimeStore.set({
+          dprOverride: 0.62,
+          rung: 3,
+          lowered: { ...cur.lowered, bloom: false },
+        });
+      }
+    }
+  });
+
+  return null;
+}
+
 function SceneItems() {
   const dropped = useQualityValue("dropItems");
   return (
@@ -156,6 +201,7 @@ export default function Scene({
         <PostFX />
         <MarksProjector />
         <DprSync />
+        <AdaptiveDprGovernor />
         {children}
       </ControlsProvider>
     </Canvas>

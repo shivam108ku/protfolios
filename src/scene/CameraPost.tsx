@@ -616,7 +616,7 @@ export const postFxShader = defineShaderMaterial({
       vignetteExponent: 0.6,
       haloStrength: 0.2,
       haloThreshold: 0.06,
-      grainEnabled: true,
+      grainEnabled: quality.tier > 0,
       grainIntensity: 0.045,
       grainSize: 1,
       grainFps: 24,
@@ -681,26 +681,36 @@ export const postFxShader = defineShaderMaterial({
       })();
     };
 
-    const passes = {
-      msaa: createMsaaPass(scene, camera, 4),
-      none: createMsaaPass(scene, camera, 0),
-      temporal: createTemporalPass(scene, camera),
+    // Build ONLY the active render pass & AA pipeline to slash VRAM and shader compile time on weak GPUs
+    const wantMode = pickAAMode(u);
+    const neededPassKey = wantMode === "temporal" ? "temporal" : wantMode === "msaa" ? "msaa" : "none";
+    const activePass =
+      neededPassKey === "temporal"
+        ? createTemporalPass(scene, camera)
+        : neededPassKey === "msaa"
+        ? createMsaaPass(scene, camera, 4)
+        : createMsaaPass(scene, camera, 0);
+    const passes: Record<string, any> = {
+      msaa: activePass,
+      none: activePass,
+      temporal: activePass,
     };
 
     const buildSet = (withBloom: boolean) => {
-      const noneOut = compose(passes.none, withBloom);
+      const out = compose(activePass, withBloom, neededPassKey === "temporal" ? u.taaSharpen : undefined);
+      const fxaaOut = wantMode === "fxaa" ? fxaa(out) : out;
       return {
-        msaa: compose(passes.msaa, withBloom),
-        none: noneOut,
-        temporal: compose(passes.temporal, withBloom, u.taaSharpen),
-        fxaa: fxaa(noneOut),
+        msaa: out,
+        none: out,
+        temporal: out,
+        fxaa: fxaaOut,
       };
     };
 
-    const fullOutputs = buildSet(true);
+    const fullOutputs = buildSet(quality.bloom);
     const plainOutputs = quality.bloom ? buildSet(false) : fullOutputs;
     const postProcessing = new THREE.PostProcessing(renderer);
-    postProcessing.outputNode = fullOutputs.msaa;
+    postProcessing.outputNode = fullOutputs[wantMode];
 
     return {
       material: null,

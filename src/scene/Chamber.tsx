@@ -744,7 +744,7 @@ const CURTAIN_SHOW_DEFAULTS = {
   morph: true,
   morphTime: 0.85,
   pairing: 2,
-  fluidIterations: 6,
+  fluidIterations: 2,
   showFluid: false,
   showMist: true,
 };
@@ -1398,8 +1398,8 @@ const GRAIN_TRI_GEO = new THREE.BufferGeometry();
   GRAIN_TRI_GEO.setIndex([0, 1, 2]);
 }
 
-const FLUID_NX = 96;
-const FLUID_NY = 128;
+const FLUID_NX = quality.tier >= 3 ? 64 : quality.tier >= 2 ? 48 : 32;
+const FLUID_NY = quality.tier >= 3 ? 84 : quality.tier >= 2 ? 64 : 42;
 
 const CURTAIN_DEFAULTS = {
   color: "#EBECFF",
@@ -2333,7 +2333,7 @@ function CurtainSimulation({
     const k = sys.kernels;
     warmup.addKernels([
       k.init,
-      ...sys.fluid.step(quality.fluidIterations, true),
+      ...sys.fluid.step(quality.fluidIterations, showMist),
       k.fadeImpacts,
       k.update,
       k.scatter,
@@ -2612,11 +2612,21 @@ function CurtainSimulation({
       (gl as any).compute([sys.kernels.init]);
     }
 
+    // Freeze heavy GPU compute while curtain & rain are hidden behind /work or /about overlays (or background tab)
+    const rainVis = rev.rain * Math.min(rev.viewRain, rev.aboutRain);
+    const amt = sys.formDrive.amount.value;
+    if ((typeof document !== "undefined" && document.hidden) || (amt <= 0.001 && rainVis <= 0.001)) {
+      if (rainRef.current) rainRef.current.visible = false;
+      if (matterRef.current) matterRef.current.visible = false;
+      return;
+    }
+    if (rainRef.current) rainRef.current.visible = true;
+    if (matterRef.current) matterRef.current.visible = amt > 0.001;
+
     const pxH = size.height * viewport.dpr;
     sys.pixelScale.value = 2 / (camera.projectionMatrix.elements[5] * pxH);
     sys.layout.delta.value = Math.min(dt, 1 / 30);
     const iters = Math.max(1, Math.min(quality.fluidIterations, Math.round(show.fluidIterations)));
-    const amt = sys.formDrive.amount.value;
     if (rainRef.current) (rainRef.current as any).count = amt >= 1 ? rainCount : sys.count;
     if (matterRef.current) (matterRef.current as any).count = amt <= 0 ? 2 : formCount;
 
