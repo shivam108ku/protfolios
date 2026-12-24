@@ -7,7 +7,7 @@ Interactive WebGPU / Three.js TSL 3D portfolio built with React 19, TypeScript, 
 - **Shoro AI** (`/work/shoro`) — Full Stack Engineer (Canada · Remote): MCP tool-calling AI agents, sub-3s Agentic RAG (`LangChain` + `Pinecone` + `OpenAI`), `Mem0` adaptive study memory, and dual REST + Apollo GraphQL edge platform on `Next.js 15` & `Cloudflare Workers`.
 - **Nearest Library** (`/work/nearest-library`) — Founder · Own Startup ([nearestlibrary.in](https://www.nearestlibrary.in/)): Multi-tenant study library seat-map SaaS on Google Play & web built with `React Native`, `Expo`, `Node.js`, `MongoDB`, `Redis`, `Firebase`, and `Gemini AI`.
 - **BrainRot: Stop Doomscrolling** (`/work/brainrot`) — Creator ([Google Play](https://play.google.com/store/apps/details?id=com.shivam.brainrot)): Android wellbeing app tracking live short-form video swipes, focus drain meter, smart daily caps, and habit streaks.
-- **Coder Army — Strikes** (`/work/strikes`) — Full Stack Developer Intern ([strikes.in](https://strikes.in/)): High-concurrency EdTech portal (`React.js`, `Node.js`, `Docker`, batched `Judge0`, `TP Stream API`) serving 5,000+ learners.
+- **Coder Army — Strike** (`/work/strikes`) — Full Stack Developer Intern ([strikes.in](https://strikes.in/)): High-concurrency EdTech portal (`React.js`, `Node.js`, `Docker`, batched `Judge0`, `TP Stream API`) serving 5,000+ learners.
 
 ## Tech Stack
 

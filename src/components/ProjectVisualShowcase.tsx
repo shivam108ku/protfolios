@@ -367,7 +367,7 @@ function StrikesShowcase({ slot }: { slot: number }) {
   if (slot === 0) {
     return (
       <TerminalPanel
-        header="STRIKES ARENA // JUDGE0 BATCH"
+        header="STRIKE ARENA // JUDGE0 BATCH"
         status="14/14 PASSED"
         lines={[
           { tag: "RUN", text: "Executing batched suite [14 cases] in single container..." },

@@ -16,7 +16,7 @@
   - Architecting **Model Context Protocol (MCP)** AI agent workflows, multi-step tool calling, and adaptive study coaching.
   - Built **sub-3s Agentic RAG pipelines** with LangChain, Pinecone vector database, OpenAI embeddings, and Mem0 persistent memory.
   - Shipped dual REST + Apollo GraphQL APIs across Next.js 15 and Cloudflare Workers (`https://www.shoro.ai/us`).
-- **Coder Army — Strikes (Aug 2025 – Present · Remote)** — Full Stack Developer Intern
+- **Coder Army — Strike (Aug 2025 – Present · Remote)** — Full Stack Developer Intern
   - Engineered core React.js + Node.js learning portal serving **5,000+ learners** (`+70%` engagement, `40%` faster page loads).
   - Optimized Judge0 execution with batched test-case suites (`-60%` token cost) and TP Stream video microservices (`800+` concurrent live streams).
   - Live URL: `https://strikes.in/`
@@ -33,9 +33,9 @@
 - **Master of Computer Applications (MCA)** — Dr. A.P.J. Abdul Kalam Technical University (AKTU), 2025 – 2027 (80%)
 
 ## Key Site Routes
-- `/` — Interactive WebGPU 3D Showcase (`SHORO AI`, `NEAREST LIBRARY`, `BRAINROT`, `STRIKES`)
+- `/` — Interactive WebGPU 3D Showcase (`SHORO AI`, `NEAREST LIBRARY`, `BRAINROT`, `STRIKE`)
 - `/about` — Profile, Experience, Education, Skills & Direct Contact for Shivam Kumar
 - `/work/shoro` — Shoro AI Case Study (MCP & AI Agents)
 - `/work/nearest-library` — Nearest Library Startup Case Study
 - `/work/brainrot` — BrainRot Play Store App Case Study
-- `/work/strikes` — Coder Army Strikes Case Study
+- `/work/strikes` — Coder Army Strike Case Study

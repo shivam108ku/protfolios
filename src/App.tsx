@@ -39,7 +39,7 @@ function getPageDescription(target: RouteTarget): string {
     const p = PROJECTS[target.index];
     return `${p.title} by ${SITE_OWNER}: ${PROJECT_COPY[p.id].line}`;
   }
-  return `${SITE_OWNER} — Full Stack & AI Engineer building MCP AI agents, Agentic RAG at Shoro AI, Nearest Library SaaS, BrainRot, and Coder Army Strikes.`;
+  return `${SITE_OWNER} — Full Stack & AI Engineer building MCP AI agents, Agentic RAG at Shoro AI, Nearest Library SaaS, BrainRot, and Coder Army Strike.`;
 }
 
 function ExperienceShell() {

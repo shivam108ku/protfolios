@@ -77,7 +77,7 @@ export const PROJECTS: ProjectMeta[] = [
   },
   {
     id: "strikes",
-    title: "STRIKES",
+    title: "STRIKE",
     kind: "Internship",
     shape: "strikes",
     accent: "#ffae24",
@@ -163,7 +163,7 @@ export const PROJECT_COPY: Record<ProjectMeta["id"], ProjectDetailCopy> = {
       "5,000+ Learners — Docker + multi-layer caching delivering 40% faster page loads.",
     ],
     tags: ["React.js · Node.js", "Microservices", "Judge0 · Docker", "5,000+ Users"],
-    captions: ["Strikes Learning Platform", "Batched Judge0 Runner", "TP Stream Microservices", "Docker + Multi-Layer Cache"],
+    captions: ["Strike Learning Platform", "Batched Judge0 Runner", "TP Stream Microservices", "Docker + Multi-Layer Cache"],
     metrics: [
       { value: "5K+", label: "Learners" },
       { value: "-60%", label: "Judge0 Cost" },
@@ -189,7 +189,7 @@ export const EXPERIENCE_ITEMS = [
     bullets: PROJECT_COPY.shoro.highlights,
   },
   {
-    company: "Coder Army (Strikes)",
+    company: "Coder Army (Strike)",
     url: "https://strikes.in/",
     role: "Full Stack Developer Intern",
     period: "Aug 2025 – Present",
@@ -221,7 +221,7 @@ export const ABOUT_COPY = {
     "Full Stack & AI Engineer (Varanasi, India) building MCP agents, sub-3s RAG, mobile SaaS & 3D web.",
   bio: [
     "Full Stack & AI Engineer (MCA, AKTU · 80%) specializing in MCP agent workflows, Agentic RAG, React Native SaaS, and real-time WebGPU.",
-    "Building MCP + AI agents at Shoro AI, scaling Strikes at Coder Army, and shipping Nearest Library & BrainRot on Google Play.",
+    "Building MCP + AI agents at Shoro AI, scaling Strike at Coder Army, and shipping Nearest Library & BrainRot on Google Play.",
   ],
   availability: "Available for Full Stack & AI Engineering roles",
   email: "shivam108ku@gmail.com",
@@ -240,7 +240,7 @@ export const ABOUT_COPY = {
     ["Nearest Library", "https://www.nearestlibrary.in/"],
     ["BrainRot · Play Store", "https://play.google.com/store/apps/details?id=com.shivam.brainrot"],
     ["Shoro AI", "https://www.shoro.ai/us"],
-    ["Strikes", "https://strikes.in/"],
+    ["Strike", "https://strikes.in/"],
   ] as const,
   skills: [
     ["Languages", ["JavaScript", "TypeScript", "Python", "HTML / CSS"]],

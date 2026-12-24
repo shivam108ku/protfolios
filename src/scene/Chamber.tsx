@@ -727,8 +727,8 @@ interface MatterShapeDef {
 const MATTER_SHAPES: MatterShapeDef[] = [
   { id: "shoro", label: "Shoro AI", source: { kind: "shoroAgentChip" }, scale: 1.02, rotation: [0.18, -0.2, 0], shading: { shadow: 0.42, shadowSoftness: 0.55, shadowFrom: 0.08, grain: 0.18, breathe: 0.05, glints: 1 } },
   { id: "nearestLibrary", label: "Nearest Library", source: { kind: "librarySeatMap" }, scale: 1.04, rotation: [0.38, -0.3, 0], shading: { shadow: 0.34, shadowSoftness: 0.58, shadowFrom: 0.12, grain: 0.14, breathe: 0.04, glints: 0.9 } },
-  { id: "brainrot", label: "BrainRot", source: { kind: "brainrotStopScroll" }, scale: 1.03, rotation: [0.05, -0.2, 0.03], shading: { shadow: 0.36, shadowSoftness: 0.56, shadowFrom: 0.1, grain: 0.15, breathe: 0.05, glints: 1 } },
-  { id: "strikes", label: "Strikes", source: { kind: "strikesCodeBolt" }, scale: 1.04, rotation: [0.06, -0.14, 0], shading: { shadow: 0.34, shadowSoftness: 0.56, shadowFrom: 0.1, grain: 0.15, breathe: 0.04, glints: 1 } },
+  { id: "brainrot", label: "BrainRot", source: { kind: "brainrotStopScroll" }, scale: 1.0, rotation: [0.06, -0.18, 0], shading: { shadow: 0.34, shadowSoftness: 0.56, shadowFrom: 0.1, grain: 0.15, breathe: 0.04, glints: 1 } },
+  { id: "strikes", label: "Strike", source: { kind: "strikesCodeBolt" }, scale: 1.04, rotation: [0.06, -0.14, 0], shading: { shadow: 0.34, shadowSoftness: 0.56, shadowFrom: 0.1, grain: 0.15, breathe: 0.04, glints: 1 } },
 ];
 
 const CURTAIN_SHOW_DEFAULTS = {
@@ -1237,73 +1237,48 @@ function sampleLibrarySeatMapMesh(count: number) {
 }
 
 /**
- * 03 — BrainRot: Minimalist Smartphone Monolith with Cascading Feed Cards Halted by a Pause Shield.
+ * 03 — BrainRot: Ultra-clean iconic Stop/Pause Octagonal Medallion (||) with wide negative space.
+ * Zero overlapping planes so every angle reads unmistakably as "Stop Doomscrolling".
  */
 function sampleBrainrotStopScrollMesh(count: number) {
   const parts: THREE.BufferGeometry[] = [];
 
-  // Precision rounded titanium smartphone outer bezel (hollow screen recess!)
-  const phoneOuter = makeRoundedRectShape(0.84, 1.48, 0.13);
-  const screenCut = new THREE.Path();
-  const sw = 0.34;
-  const sh = 0.64;
-  const sr = 0.065;
-  screenCut.moveTo(-sw + sr, -sh);
-  screenCut.lineTo(sw - sr, -sh);
-  screenCut.quadraticCurveTo(sw, -sh, sw, -sh + sr);
-  screenCut.lineTo(sw, sh - sr);
-  screenCut.quadraticCurveTo(sw, sh, sw - sr, sh);
-  screenCut.lineTo(-sw + sr, sh);
-  screenCut.quadraticCurveTo(-sw, sh, -sw, sh - sr);
-  screenCut.lineTo(-sw, -sh + sr);
-  screenCut.quadraticCurveTo(-sw, -sh, -sw + sr, -sh);
-  phoneOuter.holes.push(screenCut);
-
-  const phoneFrame = extrudeCentered(phoneOuter, 0.095, 0.02, 14);
-  phoneFrame.translate(0, 0, -0.14);
-  parts.push(phoneFrame);
-
-  // Subtle recessed back glass plate & side power/volume buttons
-  const backPlate = extrudeCentered(makeRoundedRectShape(0.76, 1.4, 0.11), 0.028, 0.008, 12);
-  backPlate.translate(0, 0, -0.21);
-  parts.push(backPlate);
-
-  const pillNotch = extrudeCentered(makeRoundedRectShape(0.24, 0.055, 0.025), 0.05, 0.008, 8);
-  pillNotch.translate(0, 0.56, -0.1);
-  parts.push(pillNotch);
-
-  const powerBtn = new THREE.BoxGeometry(0.04, 0.22, 0.045);
-  powerBtn.translate(0.45, 0.18, -0.14);
-  parts.push(powerBtn);
-
-  // 3 cascading short-video Reel cards fanning forward out of the screen (visualizing doomscroll feed!)
-  for (let i = 0; i < 3; i++) {
-    const card = extrudeCentered(makeRoundedRectShape(0.56, 0.34, 0.045), 0.032, 0.008, 8);
-    card.rotateX(-0.08 + i * 0.05);
-    card.translate(-0.06 + i * 0.06, -0.28 + i * 0.26, -0.06 + i * 0.11);
-    parts.push(card);
-  }
-
-  // Bold foreground Octagonal Stop/Pause Shield + chunky beveled || Pause Bars
-  const shieldOuter = makePolygonShape(0.42, 8, Math.PI / 8);
-  const shieldHole = new THREE.Path();
+  // Thick machined hollow octagonal STOP frame with generous dark negative space inside
+  const octOuter = makePolygonShape(0.84, 8, Math.PI / 8);
+  const octHole = new THREE.Path();
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
-    const x = Math.cos(a) * 0.32;
-    const y = Math.sin(a) * 0.32;
-    if (i === 0) shieldHole.moveTo(x, y);
-    else shieldHole.lineTo(x, y);
+    const x = Math.cos(a) * 0.62;
+    const y = Math.sin(a) * 0.62;
+    if (i === 0) octHole.moveTo(x, y);
+    else octHole.lineTo(x, y);
   }
-  shieldHole.closePath();
-  shieldOuter.holes.push(shieldHole);
+  octHole.closePath();
+  octOuter.holes.push(octHole);
 
-  const shieldRing = extrudeCentered(shieldOuter, 0.085, 0.016, 1);
-  shieldRing.translate(0.16, 0.04, 0.32);
-  parts.push(shieldRing);
+  const ring = extrudeCentered(octOuter, 0.17, 0.03, 1);
+  parts.push(ring);
 
-  for (const s of [-1, 1]) {
-    const bar = extrudeCentered(makeRoundedRectShape(0.11, 0.38, 0.025), 0.11, 0.016, 8);
-    bar.translate(0.16 + s * 0.11, 0.04, 0.33);
+  // Subtle recessed inner bevel accent ring offset slightly back in Z for crisp 3D depth
+  const backRingOuter = makePolygonShape(0.92, 8, Math.PI / 8);
+  const backRingHole = new THREE.Path();
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+    const x = Math.cos(a) * 0.86;
+    const y = Math.sin(a) * 0.86;
+    if (i === 0) backRingHole.moveTo(x, y);
+    else backRingHole.lineTo(x, y);
+  }
+  backRingHole.closePath();
+  backRingOuter.holes.push(backRingHole);
+  const backRim = extrudeCentered(backRingOuter, 0.055, 0.012, 1);
+  backRim.translate(0, 0, -0.22);
+  parts.push(backRim);
+
+  // Bold sculpted twin || PAUSE monolith pillars dead-center with wide clean center air gap
+  for (const s of [-1, 1] as const) {
+    const bar = extrudeCentered(makeRoundedRectShape(0.18, 0.68, 0.045), 0.22, 0.032, 8);
+    bar.translate(s * 0.19, 0, 0.08);
     parts.push(bar);
   }
 
@@ -1311,7 +1286,7 @@ function sampleBrainrotStopScrollMesh(count: number) {
 }
 
 /**
- * 04 — Strikes (Coder Army): Razor-clean iconic < > Code Brackets framing a bold extruded Lightning Strike Bolt.
+ * 04 — Strike (Coder Army): Razor-clean iconic < > Code Brackets framing a bold extruded Lightning Strike Bolt.
  * Top/bottom bars removed so the < ⚡ > silhouette never merges into a boxy outline.
  */
 function sampleStrikesCodeBoltMesh(count: number) {
@@ -2023,7 +1998,7 @@ function createCurtainSystem(u: Record<string, any>, rainCount: number, formCoun
     const mcpPacket = pow(sin(tgt.y.mul(16).sub(time.mul(3.6)).add(flNoise.mul(2.8))).mul(0.5).add(0.5), 14);
     const agentSlice = pow(sin(tgt.y.mul(12).add(tgt.x.mul(9)).sub(time.mul(3.2))).mul(0.5).add(0.5), 18);
     const fluxCore = pow(sin(length(tgt.xyz).mul(14).sub(time.mul(3.4))).mul(0.5).add(0.5), 10);
-    const shaderPulseRed = mMode.y.mul(mcpPacket.mul(0.95)).add(mMode.z.mul(agentSlice.mul(1.05))).add(mMode.w.mul(fluxCore.mul(0.9)));
+    const shaderPulseRed = mMode.y.mul(mcpPacket.mul(0.55)).add(mMode.z.mul(agentSlice.mul(0.42))).add(mMode.w.mul(fluxCore.mul(0.5)));
 
     const eventRed = clamp(max(max(max(fast, scrollMorphRed), shaderPulseRed), max(idleGlint, max(hoverProx, flowReact))), 0, 1);
 
