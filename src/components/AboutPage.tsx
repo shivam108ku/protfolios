@@ -181,10 +181,10 @@ export function AboutPage(props: { index: number; leaving: boolean; onGone: () =
       }}
     >
       <article
-        className="grid grid-cols-12 gap-x-6 px-8 pb-[30vh] max-md:grid-cols-4 max-md:gap-x-4 max-md:px-5 max-md:pb-[max(8rem,calc(env(safe-area-inset-bottom)+6rem))]"
+        className="grid grid-cols-12 gap-x-6 px-8 pb-[24vh] max-md:grid-cols-4 max-md:gap-x-4 max-md:px-5 max-md:pb-[max(6rem,calc(env(safe-area-inset-bottom)+4rem))]"
         {...pageMotionKey("page")}
       >
-        <section className="col-span-5 col-start-8 grid min-h-[100vh] content-start justify-items-start pt-[26vh] max-md:col-span-4 max-md:col-start-1 max-md:min-h-0 max-md:pb-14 max-md:pt-[22vh]">
+        <section className="col-span-5 col-start-8 grid min-h-[82vh] content-start justify-items-start pt-14 max-md:col-span-4 max-md:col-start-1 max-md:min-h-0 max-md:pb-12 max-md:pt-8">
           <span hidden {...pageMotionKey("back")} />
           <span hidden {...pageMotionKey("media")} />
           <span className="overflow-hidden">

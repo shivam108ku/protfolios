@@ -168,6 +168,36 @@ const INDEX_KIND_BADGE: Record<string, string> = {
   Internship: "INT",
 };
 
+function AudioToggleCompact() {
+  const { muted } = useAudioState();
+  const active = !muted;
+  return (
+    <button
+      aria-label={muted ? "Unmute portfolio audio" : "Mute portfolio audio"}
+      aria-pressed={!muted}
+      className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap border px-2.5 py-1.5 text-[10px] uppercase transition-colors ${
+        active
+          ? "border-accent/40 bg-accent/[0.08] text-ink hover:border-accent"
+          : "border-white/15 text-ink-4 hover:text-ink-2"
+      }`}
+      data-audio-toggle="1"
+      onClick={toggleAudioMuted}
+      type="button"
+    >
+      <span aria-hidden="true" className="inline-flex h-2.5 items-end gap-[2px]">
+        {[0, 0.22, 0.44].map((delay, i) => (
+          <span
+            key={i}
+            className={`w-[2px] ${active ? "audio-eq-bar bg-accent" : "h-[3px] bg-white/30"}`}
+            style={active ? { height: "100%", animationDelay: `${delay}s` } : undefined}
+          />
+        ))}
+      </span>
+      <span>Audio {active ? "On" : "Off"}</span>
+    </button>
+  );
+}
+
 function AudioToggleBlock() {
   const { muted } = useAudioState();
   const active = !muted;
@@ -794,76 +824,134 @@ export function HomeOverlay({
           />
         ))}
 
-      <div
-        ref={topBarRef}
-        className={`${READOUT_CLASS} absolute top-8 right-8 left-8 grid grid-cols-12 gap-x-6 max-md:top-[max(1.25rem,env(safe-area-inset-top))] max-md:right-5 max-md:left-5 max-md:grid-cols-4 max-md:gap-x-3 ${tuckedCls}`}
-      >
-        <nav className="grid content-start gap-3">
-          <span className="text-ink-4">[ Nav ]</span>
-          <span className="grid gap-0.5">
-            {navItems.map(([label, handler], idx) => (
-              <span key={label} {...homeKey("nav")}>
+      {/* Dedicated slim single-row frosted header when a Project or About page is open — zero content overlap! */}
+      {isOpen ? (
+        <header
+          ref={topBarRef}
+          className={`${READOUT_CLASS} pointer-events-auto absolute inset-x-0 top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-white/[0.09] bg-[#05080f]/92 px-8 backdrop-blur-md max-md:h-auto max-md:min-h-14 max-md:px-4 max-md:pt-[max(0.75rem,env(safe-area-inset-top))] max-md:pb-3`}
+        >
+          <div className="flex items-center gap-5 max-md:gap-3">
+            <button
+              className="cursor-pointer whitespace-nowrap border border-white/15 bg-white/[0.04] px-3 py-1.5 text-[10px] text-ink-2 transition-colors hover:border-accent/60 hover:text-ink"
+              onClick={goHome}
+              type="button"
+            >
+              ← Index
+            </button>
+            <nav className="flex items-center gap-3 text-[10px]">
+              {navItems.map(([label, handler]) => (
                 <button
-                  className={`pointer-events-auto cursor-pointer uppercase ${
-                    (label === "About") === isAbout ? "" : "text-ink-3 hover:text-ink-2"
+                  key={label}
+                  className={`cursor-pointer uppercase transition-colors ${
+                    (label === "About") === isAbout ? "text-accent" : "text-ink-3 hover:text-ink"
                   }`}
                   onClick={handler}
                   type="button"
                 >
-                  <HoverDecodeLabel text={label} />
+                  {label}
                 </button>
-                {idx < navItems.length - 1 && ","}
-              </span>
-            ))}
-          </span>
-        </nav>
+              ))}
+            </nav>
+          </div>
 
-        <div className="col-span-3 grid content-start gap-3 max-md:hidden">
-          <span className="text-ink-4">[ Index ]</span>
-          <ol className="grid gap-0.5">
-            {PROJECTS.map((proj, idx) => (
-              <li key={proj.id} {...homeKey("rail")}>
-                <button
-                  ref={(el) => {
-                    indexBtnRefs.current[idx] = el;
-                  }}
-                  className={`pointer-events-auto -mx-1 cursor-pointer px-1 text-left uppercase ${
-                    idx === index ? "text-ink" : "text-ink-3 hover:text-ink-2"
-                  }`}
-                  onClick={() => stepTo(idx)}
-                  onPointerEnter={(e) => decodeIndexItem(e.currentTarget, idx, proj.title)}
-                  onPointerLeave={() => hoveredIndexRef.current.delete(idx)}
-                  type="button"
-                >
-                  {idx === index && <span className="text-accent">▪ </span>}
-                  <span className="relative inline-block">
-                    <span data-label>{proj.title}</span>
-                    <span
-                      data-swipe
-                      className="pointer-events-none absolute inset-0 bg-ink"
-                      style={{ transform: "scaleX(0)", transformOrigin: "0% 50%" }}
-                    />
-                  </span>
-                  <span className={`ml-1.5 text-[9px] ${idx === index ? "text-accent" : "text-ink-4"}`}>
-                    [{INDEX_KIND_BADGE[proj.kind] ?? proj.kind}]
-                  </span>
-                </button>
-              </li>
-            ))}
+          <ol className="flex items-center gap-1.5 max-lg:hidden">
+            {PROJECTS.map((proj, idx) => {
+              const active = view === "project" && idx === index;
+              return (
+                <li key={proj.id}>
+                  <button
+                    className={`cursor-pointer whitespace-nowrap border px-2.5 py-1.5 text-[10px] uppercase transition-colors ${
+                      active
+                        ? "border-accent/60 bg-accent/[0.12] text-ink"
+                        : "border-transparent text-ink-3 hover:border-white/15 hover:text-ink"
+                    }`}
+                    onClick={() => stepTo(idx)}
+                    type="button"
+                  >
+                    <span className={active ? "mr-1.5 text-accent" : "mr-1.5 text-ink-4"}>
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    {proj.title}
+                  </button>
+                </li>
+              );
+            })}
           </ol>
-        </div>
 
-        <AudioToggleBlock />
-
-        <span
-          className={`col-span-3 col-start-9 w-[31ch] text-ink-3 transition-opacity duration-300 max-xl:w-[20ch] max-md:hidden ${
-            isOpen ? "opacity-0" : "opacity-100"
-          }`}
-          {...homeKey("hint")}
+          <div className="flex items-center gap-4">
+            <AudioToggleCompact />
+          </div>
+        </header>
+      ) : (
+        <div
+          ref={topBarRef}
+          className={`${READOUT_CLASS} absolute top-8 right-8 left-8 grid grid-cols-12 gap-x-6 max-md:top-[max(1.25rem,env(safe-area-inset-top))] max-md:right-5 max-md:left-5 max-md:grid-cols-4 max-md:gap-x-3 ${tuckedCls}`}
         >
-          Full Stack · AI · Real-Time 3D
-        </span>
-      </div>
+          <nav className="grid content-start gap-3">
+            <span className="text-ink-4">[ Nav ]</span>
+            <span className="grid gap-0.5">
+              {navItems.map(([label, handler], idx) => (
+                <span key={label} {...homeKey("nav")}>
+                  <button
+                    className={`pointer-events-auto cursor-pointer uppercase ${
+                      (label === "About") === isAbout ? "" : "text-ink-3 hover:text-ink-2"
+                    }`}
+                    onClick={handler}
+                    type="button"
+                  >
+                    <HoverDecodeLabel text={label} />
+                  </button>
+                  {idx < navItems.length - 1 && ","}
+                </span>
+              ))}
+            </span>
+          </nav>
+
+          <div className="col-span-3 grid content-start gap-3 max-md:hidden">
+            <span className="text-ink-4">[ Index ]</span>
+            <ol className="grid gap-0.5">
+              {PROJECTS.map((proj, idx) => (
+                <li key={proj.id} {...homeKey("rail")}>
+                  <button
+                    ref={(el) => {
+                      indexBtnRefs.current[idx] = el;
+                    }}
+                    className={`pointer-events-auto -mx-1 cursor-pointer px-1 text-left uppercase ${
+                      idx === index ? "text-ink" : "text-ink-3 hover:text-ink-2"
+                    }`}
+                    onClick={() => stepTo(idx)}
+                    onPointerEnter={(e) => decodeIndexItem(e.currentTarget, idx, proj.title)}
+                    onPointerLeave={() => hoveredIndexRef.current.delete(idx)}
+                    type="button"
+                  >
+                    {idx === index && <span className="text-accent">▪ </span>}
+                    <span className="relative inline-block">
+                      <span data-label>{proj.title}</span>
+                      <span
+                        data-swipe
+                        className="pointer-events-none absolute inset-0 bg-ink"
+                        style={{ transform: "scaleX(0)", transformOrigin: "0% 50%" }}
+                      />
+                    </span>
+                    <span className={`ml-1.5 text-[9px] ${idx === index ? "text-accent" : "text-ink-4"}`}>
+                      [{INDEX_KIND_BADGE[proj.kind] ?? proj.kind}]
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <AudioToggleBlock />
+
+          <span
+            className="col-span-3 col-start-9 w-[31ch] text-ink-3 transition-opacity duration-300 max-xl:w-[20ch] max-md:hidden"
+            {...homeKey("hint")}
+          >
+            Full Stack · AI · Real-Time 3D
+          </span>
+        </div>
+      )}
 
       {!isOpen && (
         <button
@@ -895,7 +983,9 @@ export function HomeOverlay({
       />
 
       <footer
-        className={`${READOUT_CLASS} absolute right-8 bottom-6 left-8 grid grid-cols-12 items-center gap-x-6 text-ink-3 max-md:right-5 max-md:left-5 max-md:grid-cols-4 max-md:gap-x-4`}
+        className={`${READOUT_CLASS} absolute right-8 bottom-6 left-8 grid grid-cols-12 items-center gap-x-6 text-ink-3 transition-opacity duration-300 max-md:right-5 max-md:left-5 max-md:grid-cols-4 max-md:gap-x-4 ${
+          isOpen ? "pointer-events-none opacity-0" : "opacity-100"
+        }`}
         {...homeKey("hint")}
       >
         <div className="col-span-6 col-start-1 max-md:hidden">

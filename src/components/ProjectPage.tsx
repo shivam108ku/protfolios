@@ -75,7 +75,7 @@ function MobileProjectLayout(props: {
   return (
     <ProjectShell {...props} back={false} overlay={<ProjectScrollCue />}>
       <article
-        className="relative flex flex-col bg-[#04060a]/72 px-4 pt-24 pb-[max(6.5rem,calc(env(safe-area-inset-bottom)+4.5rem))] backdrop-blur-sm"
+        className="relative flex flex-col bg-[#04060a]/72 px-4 pt-6 pb-[max(6.5rem,calc(env(safe-area-inset-bottom)+4.5rem))] backdrop-blur-sm"
         {...pageMotionKey("page")}
       >
         <div className="flex items-center justify-between gap-3">
@@ -115,7 +115,25 @@ function MobileProjectLayout(props: {
           <span hidden {...pageMotionKey("meta")} />
         )}
 
-        <ProjectMediaFigure className="mt-8" index={props.index} ratio="16:9" slot={0} />
+        <div className="mt-8 grid gap-3 border border-white/[0.1] bg-[#06090f]/90 p-4" {...pageMotionKey("facts")}>
+          <span className={`${READOUT_CLASS} text-[10px] text-accent`}>[ At a Glance · What I Built ]</span>
+          <ul className="grid gap-2">
+            {PROJECT_COPY[proj.id].highlights.map((h) => {
+              const sep = h.indexOf(" — ");
+              return (
+                <li key={h} className="flex gap-2 font-body text-[13px] leading-snug font-extralight text-ink-2">
+                  <span className="shrink-0 text-accent">▪</span>
+                  <span>
+                    {sep >= 0 && <strong className="font-normal text-ink">{h.slice(0, sep)} — </strong>}
+                    {sep >= 0 ? h.slice(sep + 3) : h}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <ProjectMediaFigure className="mt-7" index={props.index} ratio="16:9" slot={0} />
         {restSlots.map((slot) => (
           <ProjectMediaFigure
             key={slot}
@@ -153,16 +171,46 @@ export function ProjectPage(props: {
   const count = Math.max(projectMediaKeys(props.index).length, PROJECT_COPY[PROJECTS[props.index].id].highlights.length);
   const slots = Array.from({ length: count }, (_, i) => DESKTOP_SLOTS[i % DESKTOP_SLOTS.length]);
 
+  const proj = PROJECTS[props.index];
+  const projCopy = PROJECT_COPY[proj.id];
+
   return (
     <ProjectShell {...props} back={false} overlay={<ProjectScrollCue />}>
-      <article className="mx-auto grid max-w-[1440px] grid-cols-12 gap-x-8 pl-20 pr-12 pt-[21vh] pb-[22vh] max-xl:gap-x-6 max-xl:pl-16 max-xl:pr-8" {...pageMotionKey("page")}>
+      <article className="mx-auto grid max-w-[1440px] grid-cols-12 gap-x-8 pl-16 pr-12 pt-10 pb-28 max-xl:gap-x-6 max-xl:pl-14 max-xl:pr-8" {...pageMotionKey("page")}>
         <ProjectSidebar index={props.index} />
-        <div className="col-span-7 col-start-6 grid gap-[10vh]">
+        <div className="col-span-7 col-start-6 grid gap-10">
+          {/* Plain-English "At a Glance" summary so visitors understand the entire project in 5 seconds */}
+          <section
+            className="grid gap-4 border border-white/[0.1] bg-[#06090f]/80 p-6 backdrop-blur-md"
+            {...pageMotionKey("facts")}
+          >
+            <div className={`${READOUT_CLASS} flex items-center justify-between gap-3 border-b border-white/[0.08] pb-3 text-[10px]`}>
+              <span className="text-accent">[ At a Glance · What I Built ]</span>
+              <span className="text-ink-3">{projCopy.what}</span>
+            </div>
+            <ul className="grid grid-cols-2 gap-4 max-xl:grid-cols-1">
+              {projCopy.highlights.map((h, i) => {
+                const sep = h.indexOf(" — ");
+                return (
+                  <li key={h} className="grid gap-1 border-l-2 border-accent/45 pl-3.5">
+                    <span className={`${READOUT_CLASS} text-[10px] text-ink`}>
+                      <span className="mr-1.5 text-accent">{padIndex(i)}</span>
+                      {sep >= 0 ? h.slice(0, sep) : `Feature ${i + 1}`}
+                    </span>
+                    <span className="font-body text-[13px] leading-snug font-extralight text-ink-2">
+                      {sep >= 0 ? h.slice(sep + 3) : h}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+
           {slots.map(({ ratio, still }, slot) => (
             <ProjectMediaFigure key={slot} index={props.index} ratio={ratio} slot={slot} still={still} />
           ))}
-          <ProjectInquiryCTA className="mt-[4vh]" />
-          <NextProjectPreview className="mt-[2vh]" index={props.index} />
+          <ProjectInquiryCTA className="mt-2" />
+          <NextProjectPreview className="mt-1" index={props.index} />
         </div>
       </article>
     </ProjectShell>

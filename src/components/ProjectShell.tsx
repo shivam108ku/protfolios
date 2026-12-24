@@ -19,7 +19,6 @@ import {
   animate,
   createTimeline,
   EASE,
-  hoverInvert,
   makeMotionKeys,
   prefersReducedMotion,
   pulsePress,
@@ -427,9 +426,9 @@ export function ProjectMediaFigure({
           <div className="relative flex h-full min-h-[300px] flex-col justify-between gap-6 p-7 max-md:min-h-[260px] max-md:gap-5 max-md:p-5">
             <div className={`${READOUT_CLASS} flex items-center justify-between gap-3 border-b border-white/[0.08] pb-3.5 text-[10px]`}>
               <span className="flex items-center gap-2 text-accent">
-                <span className="size-1.5 rounded-full bg-accent shadow-[0_0_8px_var(--brand-accent)]" />
+                <span className="project-pulse-soft size-1.5 rounded-full bg-accent shadow-[0_0_8px_var(--brand-accent)]" />
                 <span>
-                  {proj.title} // {padIndex(slot)}
+                  FEATURE {padIndex(slot)} · {proj.title}
                 </span>
               </span>
               <span className="text-ink-3">{caption ?? projCopy.what}</span>
@@ -513,7 +512,7 @@ export function ProjectMetaTags({ live, tags }: { live?: string; tags: string[] 
     <div className="grid w-full justify-items-start gap-4" {...pageMotionKey("meta")}>
       {live && (
         <a
-          className={`${READOUT_CLASS} group pointer-events-auto inline-flex items-center gap-2.5 border border-accent bg-accent px-4 py-2.5 text-[11px] font-medium text-void transition-all hover:bg-transparent hover:text-accent hover:shadow-[0_0_24px_color-mix(in_oklab,var(--brand-accent)_28%,transparent)]`}
+          className={`${READOUT_CLASS} group pointer-events-auto inline-flex items-center gap-2.5 border border-accent bg-accent px-4 py-2.5 text-[11px] font-semibold text-[#05080f] transition-all hover:brightness-110 hover:shadow-[0_0_24px_color-mix(in_oklab,var(--brand-accent)_35%,transparent)]`}
           href={live}
           rel="noreferrer"
           target="_blank"
@@ -555,22 +554,14 @@ export function ProjectSidebar({ index }: { index: number }) {
   const { headline, line, live, tags = [], metrics } = copy;
 
   return (
-    <aside className="sticky top-[21vh] col-span-4 col-start-1 grid content-start justify-items-start gap-5 self-start pr-4 max-md:static max-md:col-span-4 max-md:col-start-1 max-md:pr-0">
-      {/* Giant subtle ghost numeral tucked cleanly beneath the top nav */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none font-counter -mb-11 -ml-1 select-none text-[96px] leading-none tracking-[-0.04em] text-accent/[0.13] xl:text-[118px]"
-      >
-        {padIndex(index)}
-      </span>
-
-      <div className="relative grid justify-items-start gap-4">
+    <aside className="sticky top-8 col-span-4 col-start-1 grid content-start justify-items-start gap-5 self-start pr-4 max-md:static max-md:col-span-4 max-md:col-start-1 max-md:pr-0">
+      <div className="relative grid justify-items-start gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <BackToIndexLink />
-          <span className={`${READOUT_CLASS} inline-flex items-center gap-1.5 border border-accent/40 bg-accent/[0.08] px-2.5 py-1.5 text-[10px] text-accent`}>
-            <span className="size-1.5 rounded-full bg-accent shadow-[0_0_8px_var(--brand-accent)]" />
-            {proj.kind}
+          <span className={`${READOUT_CLASS} inline-flex items-center gap-1.5 border border-accent/45 bg-accent/[0.1] px-2.5 py-1 text-[10px] text-accent`}>
+            <span className="project-pulse-soft size-1.5 rounded-full bg-accent shadow-[0_0_8px_var(--brand-accent)]" />
+            {padIndex(index)} / {String(PROJECTS.length).padStart(2, "0")} · {proj.kind}
           </span>
+          <span className={`${READOUT_CLASS} text-[10px] text-ink-3`}>{copy.year}</span>
         </div>
 
         <h1 className={`${PROJECT_HEADING_CLASS} mt-1 text-balance text-ink`} {...pageMotionKey("title")}>
@@ -640,11 +631,9 @@ export function ProjectInquiryCTA({ className = "" }: { className?: string }) {
         Want to build something this sharp?
       </p>
       <button
-        className={`${READOUT_CLASS} relative pointer-events-auto cursor-pointer border border-accent bg-accent px-5 py-3 text-[11px] font-medium text-void transition-all hover:bg-transparent hover:text-accent hover:shadow-[0_0_24px_color-mix(in_oklab,var(--brand-accent)_26%,transparent)]`}
+        className={`${READOUT_CLASS} relative pointer-events-auto cursor-pointer border border-accent bg-accent px-5 py-3 text-[11px] font-semibold text-[#05080f] transition-all hover:brightness-110 hover:shadow-[0_0_28px_color-mix(in_oklab,var(--brand-accent)_40%,transparent)]`}
         onClick={openAbout}
         onPointerDown={(e) => pulsePress(e.currentTarget)}
-        onPointerEnter={(e) => hoverInvert(e.currentTarget, true)}
-        onPointerLeave={(e) => hoverInvert(e.currentTarget, false)}
         type="button"
       >
         Start a conversation →
@@ -928,7 +917,7 @@ export function ProjectShell({
       <div ref={bodyRef} className="absolute inset-0">
         <div
           ref={scrollerRef}
-          className="pointer-events-auto absolute inset-0 overflow-x-hidden overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] [scrollbar-width:none] md:[mask-image:linear-gradient(to_bottom,transparent_0px,black_112px,black_calc(100%-56px),transparent_100%)]"
+          className="pointer-events-auto absolute inset-x-0 top-16 bottom-0 overflow-x-hidden overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] [scrollbar-width:none] max-md:top-14"
           onScroll={handleScroll}
         >
           <div className="min-h-full">{children}</div>
