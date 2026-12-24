@@ -73,6 +73,7 @@ import {
   atriumWorldBox,
   defineShaderMaterial,
   hasTrailGrid,
+  PROJECT_MOOD_UNIFORMS,
   SWEEP_UNIFORMS,
   TRAIL_COMPUTE_PASSES,
   TRAIL_UNIFORMS,
@@ -447,6 +448,7 @@ function TrailController() {
     TRAIL_UNIFORMS.lens.value = 2 / camera.projectionMatrix.elements[5];
     TRAIL_UNIFORMS.smoke.value = cfg.smoke * smoothRamp(0.004, 0.004 * 4, smkSig);
     TRAIL_UNIFORMS.awake.value = +!!awake;
+    TRAIL_UNIFORMS.color.value.copy(PROJECT_MOOD_UNIFORMS.accent.value);
 
     if (awake && warmup.ready) {
       TRAIL_UNIFORMS.delta.value = dt;
@@ -1040,14 +1042,14 @@ const aboutShotControls = defineControls({
       treeLength: { kind: "number", min: 0.1, max: 8, step: 0.05, unit: "s", label: "Tree Duration" },
     },
     {
-      treeSweepClear: 3.5,
-      treeDistance: 7,
-      treeSide: 2,
-      treeHeight: -0.3,
-      treeAim: -0.4,
-      treeLook: 1.8,
-      treeFov: 5,
-      treeLength: 3.8,
+      treeSweepClear: 4.0,
+      treeDistance: 12.5,
+      treeSide: 1.8,
+      treeHeight: 1.2,
+      treeAim: -0.35,
+      treeLook: 7.5,
+      treeFov: 6,
+      treeLength: 3.2,
     }
   ),
 });

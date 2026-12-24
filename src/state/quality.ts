@@ -55,7 +55,7 @@ const BASE_PRESET: Omit<QualityPreset, "tier"> = {
   anisotropy: 4,
   vegetationWind: true,
   treeOnly: true,
-  dropItems: ["fogGlow", "mist", "dust", "lattice", "gridCeiling", "vegetation", "atriumPoints"],
+  dropItems: ["fogGlow", "mist", "dust", "lattice", "gridCeiling", "vegetation"],
   aboutForeground: true,
   curtainRain: 12000,
   curtainForm: 40000,
@@ -235,7 +235,7 @@ function buildQuality(): QualityPreset {
     ...(isWireOnly && { reflection: false }),
     ...(isWireFull && {
       shafts: false,
-      dropItems: [...base.dropItems, "atriumPoints", "dust", "mist", "fogGlow", "vegetation", "shaftA", "shaftB"],
+      dropItems: [...base.dropItems, "dust", "mist", "fogGlow", "vegetation", "shaftA", "shaftB"],
     }),
   };
 }

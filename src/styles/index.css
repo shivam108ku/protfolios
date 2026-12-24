@@ -45,7 +45,7 @@
 }
 
 :root {
-  --brand-accent: #ff2a3c;
+  --brand-accent: #38e8ff;
   --background: oklch(0% 0 0);
   --foreground: oklch(97.7% 0 0);
   --accent: var(--brand-accent);

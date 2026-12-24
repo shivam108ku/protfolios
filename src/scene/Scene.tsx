@@ -15,7 +15,7 @@ import {
   SkyDome,
   VolumetricFog,
 } from "./Atrium";
-import { CyberSanctuaryBackground, NeuralConstellationPoints } from "./CustomBackground";
+import { BrutalistGalleryBackground } from "./CustomBackground";
 import { Chamber, Curtain, Marks3D } from "./Chamber";
 import { CameraRig, PostFX, RevealController } from "./CameraPost";
 
@@ -37,12 +37,11 @@ const SCENE_ITEMS: SceneItemDef[] = [
   { id: "chamber", position: [-6, -0.06, -6], render: () => <Chamber /> },
   { id: "curtain", position: [-6, -0.06, -6], render: () => <Curtain /> },
   { id: "marks", position: [-6, -0.06, -6], render: () => <Marks3D /> },
-  { id: "atrium", position: [-6, -0.06, -6], render: () => <CyberSanctuaryBackground /> },
-  { id: "atriumPoints", position: [-6, -0.06, -6], render: () => <NeuralConstellationPoints /> },
+  { id: "atrium", position: [-6, -0.06, -6], render: () => <BrutalistGalleryBackground /> },
   { id: "dust", position: [0, 0, 0], render: () => <DustField /> },
-  { id: "shaftA", position: [-5.388, -0.902, -1.424], rotation: [0, 0, 1.717], render: () => <LightShafts /> },
-  { id: "shaftB", position: [-3, 0, 5], scale: [0.5, 1, 0.6], render: () => <LightShafts /> },
-  { id: "fogGlow", position: [8.7, 0, -17.655], render: () => <FogLamp /> },
+  { id: "shaftA", position: [-14, 0, -11], rotation: [0, 0.25, 0.35], scale: [0.9, 1.1, 0.55], render: () => <LightShafts /> },
+  { id: "shaftB", position: [-8.5, 0, -14.5], rotation: [0, -0.2, -0.28], scale: [0.85, 1.0, 0.5], render: () => <LightShafts /> },
+  { id: "fogGlow", position: [-12.5, 5.2, -11.5], render: () => <FogLamp /> },
   { id: "mist", position: [0, 0, 0], render: () => <MistField /> },
 ];
 

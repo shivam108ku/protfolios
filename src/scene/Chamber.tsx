@@ -111,6 +111,7 @@ import {
   gaussPoint,
   gaussSegment,
   PUDDLE_UNIFORMS,
+  PROJECT_MOOD_UNIFORMS,
   queuePuddleRipple,
   registerProbeHidden,
   revealSurfaceMask,
@@ -453,27 +454,27 @@ const chamberGlassShader = defineShaderMaterial({
     {
       lineColor: "#788aa3",
       squareColor: "#d0e2f7",
-      lineOpacity: 2,
-      squareOpacity: 1.07,
+      lineOpacity: 0.62,
+      squareOpacity: 0.48,
       fill: 0,
       fillColor: "#141d29",
       lineDensity: 0.05,
       lineThickness: 0.001,
       squareDensity: 5.2,
-      squareSize: 0.062,
+      squareSize: 0.055,
       scanSpeed: 0.18,
       scanFrequency: 0.04,
       scanSharpness: 8.9,
       scanFloor: 0.22,
       scanPeak: 0.58,
       fresnelColor: "#9eb8d9",
-      fresnelStrength: 0.18,
-      fresnelPower: 1.6,
-      frameWidth: 0,
-      frameOpacity: 0,
+      fresnelStrength: 0.24,
+      fresnelPower: 1.8,
+      frameWidth: 0.006,
+      frameOpacity: 0.35,
       fadeTop: 0.01,
       fadeBottom: 0.025,
-      glow: 1.27,
+      glow: 0.85,
       zoneEnabled: true,
       zoneScale: 0.275,
       zoneSpeed: 0.71,
@@ -556,8 +557,8 @@ const chamberWireShader = defineShaderMaterial({
     },
     {
       lineColor: "#b8c8dc",
-      lineOpacity: 0.77,
-      glow: 0.86,
+      lineOpacity: 0.56,
+      glow: 0.62,
       sweepAmount: 0.71,
       sweepSpeed: 0.35,
       sweepFrequency: 1.4,
@@ -711,11 +712,10 @@ interface MatterShapeDef {
   source:
     | { kind: "helix"; turns: number; strands: number }
     | { kind: "meridians"; count: number; width: number; poleGap: number }
-    | { kind: "mobiusKnot" }
-    | { kind: "shoroCore" }
-    | { kind: "libraryPin" }
-    | { kind: "brainrotHourglass" }
-    | { kind: "strikesBolt" }
+    | { kind: "shoroAgentChip" }
+    | { kind: "librarySeatMap" }
+    | { kind: "brainrotStopScroll" }
+    | { kind: "strikesCodeBolt" }
     | { kind: "svg"; url: string; depth: number }
     | { kind: "points"; url: string }
     | { kind: "glb"; url: string };
@@ -725,11 +725,10 @@ interface MatterShapeDef {
 }
 
 const MATTER_SHAPES: MatterShapeDef[] = [
-  { id: "idle", label: "Idle", source: { kind: "mobiusKnot" }, scale: 1.32, rotation: [0.22, -0.35, 0], shading: { shadow: 0.35, shadowSoftness: 0.72, shadowFrom: 0.18, grain: 0.18, breathe: 0.28, glints: 1 } },
-  { id: "shoro", label: "Shoro AI", source: { kind: "shoroCore" }, scale: 1.3, rotation: [0.18, -0.22, 0.12], shading: { shadow: 0.72, shadowSoftness: 0.55, shadowFrom: 0.08, grain: 0.35, breathe: 0.25, glints: 1 } },
-  { id: "nearestLibrary", label: "Nearest Library", source: { kind: "libraryPin" }, scale: 1.34, rotation: [0.22, -0.32, 0], shading: { shadow: 0.32, shadowSoftness: 0.72, shadowFrom: 0.18, grain: 0.15, breathe: 0.22, glints: 1 } },
-  { id: "brainrot", label: "BrainRot", source: { kind: "brainrotHourglass" }, scale: 1.34, rotation: [0.14, -0.25, -0.14], shading: { shadow: 0.35, shadowSoftness: 0.72, shadowFrom: 0.18, grain: 0.2, breathe: 0.32, glints: 1 } },
-  { id: "strikes", label: "Strikes", source: { kind: "strikesBolt" }, scale: 1.32, rotation: [0.12, -0.24, 0], shading: { shadow: 0.32, shadowSoftness: 0.72, shadowFrom: 0.18, grain: 0.18, breathe: 0.24, glints: 1 } },
+  { id: "shoro", label: "Shoro AI", source: { kind: "shoroAgentChip" }, scale: 1.0, rotation: [0.22, -0.24, 0], shading: { shadow: 0.45, shadowSoftness: 0.55, shadowFrom: 0.08, grain: 0.22, breathe: 0.08, glints: 1 } },
+  { id: "nearestLibrary", label: "Nearest Library", source: { kind: "librarySeatMap" }, scale: 1.04, rotation: [0.42, -0.32, 0], shading: { shadow: 0.36, shadowSoftness: 0.6, shadowFrom: 0.12, grain: 0.16, breathe: 0.06, glints: 0.9 } },
+  { id: "brainrot", label: "BrainRot", source: { kind: "brainrotStopScroll" }, scale: 1.02, rotation: [0.06, -0.22, 0.04], shading: { shadow: 0.38, shadowSoftness: 0.6, shadowFrom: 0.1, grain: 0.18, breathe: 0.08, glints: 1 } },
+  { id: "strikes", label: "Strikes", source: { kind: "strikesCodeBolt" }, scale: 1.0, rotation: [0.08, -0.18, 0], shading: { shadow: 0.36, shadowSoftness: 0.58, shadowFrom: 0.1, grain: 0.18, breathe: 0.06, glints: 1 } },
 ];
 
 const CURTAIN_SHOW_DEFAULTS = {
@@ -1046,140 +1045,329 @@ function sampleSolidParts(parts: THREE.BufferGeometry[], count: number) {
   return { points, normals };
 }
 
-/** Idle: Sculpted (2,3) torus-knot ribbon + sleek equatorial halo. */
-function sampleMobiusKnotMesh(count: number) {
-  const knot = new THREE.TorusKnotGeometry(0.42, 0.12, 220, 28, 2, 3);
-  const ring = new THREE.TorusGeometry(0.84, 0.036, 18, 96);
-  ring.rotateX(Math.PI * 0.44);
-  return sampleSolidParts([knot, ring], count);
+/** Helper: build a crisp centered rounded rectangle THREE.Shape. */
+function makeRoundedRectShape(w: number, h: number, r: number): THREE.Shape {
+  const hw = w * 0.5;
+  const hh = h * 0.5;
+  const cr = Math.min(r, hw * 0.9, hh * 0.9);
+  const sh = new THREE.Shape();
+  sh.moveTo(-hw + cr, -hh);
+  sh.lineTo(hw - cr, -hh);
+  sh.quadraticCurveTo(hw, -hh, hw, -hh + cr);
+  sh.lineTo(hw, hh - cr);
+  sh.quadraticCurveTo(hw, hh, hw - cr, hh);
+  sh.lineTo(-hw + cr, hh);
+  sh.quadraticCurveTo(-hw, hh, -hw, hh - cr);
+  sh.lineTo(-hw, -hh + cr);
+  sh.quadraticCurveTo(-hw, -hh, -hw + cr, -hh);
+  return sh;
 }
 
-/** Shoro AI: Sculpted braided Neural Knot + ultra-fine equatorial horizon ring (high-contrast chisel grain). */
-function sampleShoroCoreMesh(count: number) {
+/** Helper: extrude a shape centered in Z with crisp beveled edges. */
+function extrudeCentered(shape: THREE.Shape, depth: number, bevel = 0.018, curveSegments = 14): THREE.BufferGeometry {
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: bevel > 0,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: bevel > 0 ? 2 : 0,
+    curveSegments,
+  });
+  geo.translate(0, 0, -depth * 0.5);
+  return geo;
+}
+
+/** Helper: build a centered regular polygon shape (e.g., hexagon/octagon). */
+function makePolygonShape(radius: number, sides: number, rotOffset = 0): THREE.Shape {
+  const sh = new THREE.Shape();
+  for (let i = 0; i < sides; i++) {
+    const a = (i / sides) * Math.PI * 2 + rotOffset;
+    const x = Math.cos(a) * radius;
+    const y = Math.sin(a) * radius;
+    if (i === 0) sh.moveTo(x, y);
+    else sh.lineTo(x, y);
+  }
+  sh.closePath();
+  return sh;
+}
+
+/**
+ * 01 — Shoro AI: Machined Hexagonal MCP AI Processor Chip & Tool-Calling Node Array.
+ * Replaces the old knot/orb silhouette with razor-sharp silicon hardware architecture.
+ */
+function sampleShoroAgentChipMesh(count: number) {
   const parts: THREE.BufferGeometry[] = [];
-  // Sleek parametric trefoil neural knot (fluid sculptural curves, crisp lighting crevices)
-  const knot = new THREE.TorusKnotGeometry(0.42, 0.088, 280, 36, 2, 3);
-  knot.rotateX(0.35);
-  parts.push(knot);
 
-  // Subtle central diamond core nestled cleanly inside the knot
-  const core = new THREE.OctahedronGeometry(0.17, 0);
-  parts.push(core);
+  // Outer machined hexagonal carrier ring (hollow bezel so depth reads cleanly)
+  const hexOuter = makePolygonShape(0.76, 6, Math.PI / 6);
+  const hexHole = new THREE.Path();
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+    const x = Math.cos(a) * 0.57;
+    const y = Math.sin(a) * 0.57;
+    if (i === 0) hexHole.moveTo(x, y);
+    else hexHole.lineTo(x, y);
+  }
+  hexHole.closePath();
+  hexOuter.holes.push(hexHole);
+  parts.push(extrudeCentered(hexOuter, 0.14, 0.022, 1));
 
-  // Razor-thin precision orbital ring framing the knot without bulk
-  const halo = new THREE.TorusGeometry(0.84, 0.016, 16, 128);
-  halo.rotateX(Math.PI * 0.44);
-  parts.push(halo);
+  // Stepped inner silicon wafer plate
+  const wafer = extrudeCentered(makeRoundedRectShape(0.68, 0.68, 0.08), 0.1, 0.02, 10);
+  wafer.translate(0, 0, -0.04);
+  parts.push(wafer);
+
+  // Raised recessed neural diamond prism core
+  const diamondOuter = makePolygonShape(0.32, 4, 0);
+  const diamondDie = extrudeCentered(diamondOuter, 0.14, 0.022, 1);
+  diamondDie.translate(0, 0, 0.08);
+  parts.push(diamondDie);
+
+  const coreShard = new THREE.OctahedronGeometry(0.16, 0);
+  coreShard.scale(1, 1, 1.45);
+  coreShard.translate(0, 0, 0.19);
+  parts.push(coreShard);
+
+  // 4 floating MCP tool satellite nodes + beveled circuit bus bridges connecting them to the core
+  const nodeDirs: [number, number][] = [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ];
+  for (const [dx, dy] of nodeDirs) {
+    const bridge = new THREE.BoxGeometry(dx !== 0 ? 0.44 : 0.065, dy !== 0 ? 0.44 : 0.065, 0.065);
+    bridge.translate(dx * 0.46, dy * 0.46, 0.03);
+    parts.push(bridge);
+
+    const sat = extrudeCentered(makeRoundedRectShape(0.2, 0.2, 0.035), 0.12, 0.016, 8);
+    sat.translate(dx * 0.84, dy * 0.84, 0.08);
+    parts.push(sat);
+  }
+
+  // Precision edge contact pins flanking top/bottom/sides of the wafer
+  for (const p of [-0.22, 0, 0.22]) {
+    for (const s of [-1, 1]) {
+      const pinH = new THREE.BoxGeometry(0.055, 0.12, 0.045);
+      pinH.translate(p, s * 0.42, -0.02);
+      const pinV = new THREE.BoxGeometry(0.12, 0.055, 0.045);
+      pinV.translate(s * 0.42, p, -0.02);
+      parts.push(pinH, pinV);
+    }
+  }
+
+  // Twin recessed rear heatsink fin plates for strong 3/4 side silhouette
+  for (let i = -2; i <= 2; i++) {
+    const fin = new THREE.BoxGeometry(0.05, 0.62, 0.14);
+    fin.translate(i * 0.16, 0, -0.19);
+    parts.push(fin);
+  }
 
   return sampleSolidParts(parts, count);
 }
 
-/** Nearest Library: Open architectural book with fanned curved pages topped by a floating location pin. */
-function sampleLibraryPinMesh(count: number) {
+/**
+ * 02 — Nearest Library: Isometric Architectural Study Hall Seat-Map Pavilion & Beveled Map Pin.
+ */
+function sampleLibrarySeatMapMesh(count: number) {
   const parts: THREE.BufferGeometry[] = [];
 
-  // Book spine cradle
-  const spine = new THREE.CylinderGeometry(0.06, 0.06, 0.92, 20);
-  spine.rotateX(Math.PI * 0.5);
-  spine.translate(0, -0.44, 0);
-  parts.push(spine);
+  // Thick chamfered architectural floorplan slab lying in XZ
+  const slabShape = makeRoundedRectShape(1.56, 1.18, 0.09);
+  const slab = extrudeCentered(slabShape, 0.09, 0.016, 10);
+  slab.rotateX(-Math.PI * 0.5);
+  slab.translate(0, -0.44, 0);
+  parts.push(slab);
 
-  // Left and right fanned curved page wings + hard covers
-  for (const side of [-1, 1]) {
-    const cover = new THREE.BoxGeometry(0.68, 0.05, 0.92);
-    cover.translate(side * 0.36, 0, 0);
-    cover.rotateZ(side * 0.22);
-    cover.translate(0, -0.44, 0);
-    parts.push(cover);
+  // Subtle cutaway architectural rear L-wall + vertical bookshelf bay fins
+  const backWall = new THREE.BoxGeometry(1.54, 0.34, 0.065);
+  backWall.translate(0, -0.24, -0.55);
+  parts.push(backWall);
 
-    const upperLeaf = new THREE.BoxGeometry(0.62, 0.038, 0.86);
-    upperLeaf.translate(side * 0.33, 0, 0);
-    upperLeaf.rotateZ(side * 0.42);
-    upperLeaf.translate(0, -0.4, 0);
-    parts.push(upperLeaf);
+  const sideWall = new THREE.BoxGeometry(0.065, 0.28, 1.08);
+  sideWall.translate(-0.74, -0.27, -0.02);
+  parts.push(sideWall);
+
+  for (let b = 0; b < 5; b++) {
+    const fin = new THREE.BoxGeometry(0.04, 0.3, 0.16);
+    fin.translate(-0.56 + b * 0.28, -0.25, -0.45);
+    parts.push(fin);
   }
 
-  // Hovering 3D Location Pin directly above the open pages ("Nearest" + "Library")
-  const pinHead = new THREE.TorusGeometry(0.18, 0.075, 22, 48);
-  pinHead.translate(0, 0.34, 0);
-  const pinCone = new THREE.ConeGeometry(0.2, 0.34, 28);
-  pinCone.rotateX(Math.PI);
-  pinCone.translate(0, 0.07, 0);
-  parts.push(pinHead, pinCone);
+  // Real 3D Seat-Map Grid: 4 columns × 3 rows of sculpted study desks + chair backrests
+  const activeCol = 2;
+  const activeRow = 1;
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 4; c++) {
+      const x = -0.45 + c * 0.33;
+      const z = -0.2 + r * 0.32;
+      const isSelected = c === activeCol && r === activeRow;
+      const deskH = isSelected ? 0.14 : 0.09;
+      const desk = new THREE.BoxGeometry(0.21, deskH, 0.14);
+      desk.translate(x, -0.39 + deskH * 0.5, z);
+      parts.push(desk);
+
+      const seat = new THREE.BoxGeometry(0.11, isSelected ? 0.1 : 0.075, 0.065);
+      seat.translate(x, -0.39 + (isSelected ? 0.05 : 0.0375), z + 0.11);
+      parts.push(seat);
+    }
+  }
+
+  // Bold beveled teardrop 3D Location Pin hovering cleanly over the selected active seat
+  const pinShape = new THREE.Shape();
+  pinShape.moveTo(0, -0.34);
+  pinShape.bezierCurveTo(0.18, -0.1, 0.3, 0.08, 0.3, 0.22);
+  pinShape.absarc(0, 0.22, 0.3, 0, Math.PI, false);
+  pinShape.bezierCurveTo(-0.3, 0.08, -0.18, -0.1, 0, -0.34);
+  const pinHole = new THREE.Path();
+  pinHole.absarc(0, 0.22, 0.125, 0, Math.PI * 2, true);
+  pinShape.holes.push(pinHole);
+
+  const pin = extrudeCentered(pinShape, 0.15, 0.025, 22);
+  pin.translate(-0.45 + activeCol * 0.33, 0.34, -0.2 + activeRow * 0.32);
+  parts.push(pin);
+
+  // Crisp subtle circular radar beacon ring around the active desk on the floorplan
+  const beacon = new THREE.TorusGeometry(0.2, 0.022, 12, 42);
+  beacon.rotateX(Math.PI * 0.5);
+  beacon.translate(-0.45 + activeCol * 0.33, -0.37, -0.2 + activeRow * 0.32);
+  parts.push(beacon);
 
   return sampleSolidParts(parts, count);
 }
 
-/** BrainRot: Sculpted 3D Hourglass framed inside a pause focus ring ("Stop Doomscrolling"). */
-function sampleBrainrotHourglassMesh(count: number) {
+/**
+ * 03 — BrainRot: Minimalist Smartphone Monolith with Cascading Feed Cards Halted by a Pause Shield.
+ */
+function sampleBrainrotStopScrollMesh(count: number) {
   const parts: THREE.BufferGeometry[] = [];
-  const profile: THREE.Vector2[] = [];
-  const steps = 28;
-  for (let i = 0; i <= steps; i++) {
-    const t = (i / steps) * 2 - 1; // -1..1
-    const r = 0.085 + 0.33 * Math.pow(Math.abs(t), 1.35);
-    profile.push(new THREE.Vector2(r, t * 0.54));
-  }
-  const glassBody = new THREE.LatheGeometry(profile, 36);
-  parts.push(glassBody);
 
-  // Top & bottom beveled end-caps + 4 frame pillars
+  // Precision rounded titanium smartphone outer bezel (hollow screen recess!)
+  const phoneOuter = makeRoundedRectShape(0.84, 1.48, 0.13);
+  const screenCut = new THREE.Path();
+  const sw = 0.34;
+  const sh = 0.64;
+  const sr = 0.065;
+  screenCut.moveTo(-sw + sr, -sh);
+  screenCut.lineTo(sw - sr, -sh);
+  screenCut.quadraticCurveTo(sw, -sh, sw, -sh + sr);
+  screenCut.lineTo(sw, sh - sr);
+  screenCut.quadraticCurveTo(sw, sh, sw - sr, sh);
+  screenCut.lineTo(-sw + sr, sh);
+  screenCut.quadraticCurveTo(-sw, sh, -sw, sh - sr);
+  screenCut.lineTo(-sw, -sh + sr);
+  screenCut.quadraticCurveTo(-sw, -sh, -sw + sr, -sh);
+  phoneOuter.holes.push(screenCut);
+
+  const phoneFrame = extrudeCentered(phoneOuter, 0.095, 0.02, 14);
+  phoneFrame.translate(0, 0, -0.14);
+  parts.push(phoneFrame);
+
+  // Subtle recessed back glass plate & side power/volume buttons
+  const backPlate = extrudeCentered(makeRoundedRectShape(0.76, 1.4, 0.11), 0.028, 0.008, 12);
+  backPlate.translate(0, 0, -0.21);
+  parts.push(backPlate);
+
+  const pillNotch = extrudeCentered(makeRoundedRectShape(0.24, 0.055, 0.025), 0.05, 0.008, 8);
+  pillNotch.translate(0, 0.56, -0.1);
+  parts.push(pillNotch);
+
+  const powerBtn = new THREE.BoxGeometry(0.04, 0.22, 0.045);
+  powerBtn.translate(0.45, 0.18, -0.14);
+  parts.push(powerBtn);
+
+  // 3 cascading short-video Reel cards fanning forward out of the screen (visualizing doomscroll feed!)
+  for (let i = 0; i < 3; i++) {
+    const card = extrudeCentered(makeRoundedRectShape(0.56, 0.34, 0.045), 0.032, 0.008, 8);
+    card.rotateX(-0.08 + i * 0.05);
+    card.translate(-0.06 + i * 0.06, -0.28 + i * 0.26, -0.06 + i * 0.11);
+    parts.push(card);
+  }
+
+  // Bold foreground Octagonal Stop/Pause Shield + chunky beveled || Pause Bars
+  const shieldOuter = makePolygonShape(0.42, 8, Math.PI / 8);
+  const shieldHole = new THREE.Path();
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+    const x = Math.cos(a) * 0.32;
+    const y = Math.sin(a) * 0.32;
+    if (i === 0) shieldHole.moveTo(x, y);
+    else shieldHole.lineTo(x, y);
+  }
+  shieldHole.closePath();
+  shieldOuter.holes.push(shieldHole);
+
+  const shieldRing = extrudeCentered(shieldOuter, 0.085, 0.016, 1);
+  shieldRing.translate(0.16, 0.04, 0.32);
+  parts.push(shieldRing);
+
   for (const s of [-1, 1]) {
-    const cap = new THREE.CylinderGeometry(0.48, 0.48, 0.07, 32);
-    cap.translate(0, s * 0.56, 0);
-    parts.push(cap);
+    const bar = extrudeCentered(makeRoundedRectShape(0.11, 0.38, 0.025), 0.11, 0.016, 8);
+    bar.translate(0.16 + s * 0.11, 0.04, 0.33);
+    parts.push(bar);
   }
-  for (let k = 0; k < 4; k++) {
-    const ang = (k / 4) * Math.PI * 2 + Math.PI * 0.25;
-    const rod = new THREE.CylinderGeometry(0.032, 0.032, 1.12, 14);
-    rod.translate(Math.cos(ang) * 0.43, 0, Math.sin(ang) * 0.43);
-    parts.push(rod);
-  }
-
-  // Tilted focus interruption halo ring
-  const halo = new THREE.TorusGeometry(0.68, 0.038, 18, 84);
-  halo.rotateX(0.55);
-  parts.push(halo);
 
   return sampleSolidParts(parts, count);
 }
 
-/** Strikes (Coder Army): Bold beveled 3D Lightning Bolt framed inside sculpted < > Code Brackets. */
-function sampleStrikesBoltMesh(count: number) {
+/**
+ * 04 — Strikes (Coder Army): Layered Terminal Runner Frame, Chamfered < > Code Brackets & Multi-Faceted Strike Bolt.
+ */
+function sampleStrikesCodeBoltMesh(count: number) {
   const parts: THREE.BufferGeometry[] = [];
 
-  // Crisp beveled lightning bolt silhouette in XY plane
+  // Stepped rear Judge0 execution container terminal frame
+  const railTop = new THREE.BoxGeometry(1.48, 0.1, 0.09);
+  railTop.translate(0, 0.56, -0.24);
+  const railBot = new THREE.BoxGeometry(1.48, 0.1, 0.09);
+  railBot.translate(0, -0.56, -0.24);
+  parts.push(railTop, railBot);
+
+  // 3 subtle terminal status dots on top header rail
+  for (let i = 0; i < 3; i++) {
+    const dot = new THREE.CylinderGeometry(0.032, 0.032, 0.06, 12);
+    dot.rotateX(Math.PI * 0.5);
+    dot.translate(-0.56 + i * 0.11, 0.56, -0.17);
+    parts.push(dot);
+  }
+
+  // Stacked code execution progress bars in the rear plane
+  const barWidths = [0.85, 0.58, 0.96, 0.72];
+  for (let i = 0; i < barWidths.length; i++) {
+    const row = new THREE.BoxGeometry(barWidths[i], 0.055, 0.04);
+    row.translate(-0.18 + (1 - barWidths[i]) * -0.12, 0.28 - i * 0.18, -0.24);
+    parts.push(row);
+  }
+
+  // Crisp extruded left '<' and right '>' code brackets in bold foreground relief
+  for (const side of [-1, 1] as const) {
+    const brk = new THREE.Shape();
+    brk.moveTo(side * 0.18, 0.48);
+    brk.lineTo(side * 0.36, 0.48);
+    brk.lineTo(side * 0.72, 0);
+    brk.lineTo(side * 0.36, -0.48);
+    brk.lineTo(side * 0.18, -0.48);
+    brk.lineTo(side * 0.52, 0);
+    brk.closePath();
+
+    const brkGeo = extrudeCentered(brk, 0.13, 0.02, 1);
+    brkGeo.translate(side * 0.18, 0, 0.04);
+    parts.push(brkGeo);
+  }
+
+  // Sharp beveled high-voltage Lightning Strike Bolt slicing right through center
   const boltShape = new THREE.Shape();
-  boltShape.moveTo(0.08, 0.72);
-  boltShape.lineTo(-0.28, 0.04);
-  boltShape.lineTo(0.02, 0.04);
-  boltShape.lineTo(-0.14, -0.72);
-  boltShape.lineTo(0.32, -0.02);
-  boltShape.lineTo(0.02, -0.02);
+  boltShape.moveTo(0.14, 0.78);
+  boltShape.lineTo(-0.32, 0.03);
+  boltShape.lineTo(0.03, 0.03);
+  boltShape.lineTo(-0.18, -0.78);
+  boltShape.lineTo(0.34, -0.02);
+  boltShape.lineTo(-0.02, -0.02);
   boltShape.closePath();
 
-  const bolt = new THREE.ExtrudeGeometry(boltShape, {
-    depth: 0.14,
-    bevelEnabled: true,
-    bevelThickness: 0.035,
-    bevelSize: 0.03,
-    bevelSegments: 2,
-  });
-  bolt.translate(0, 0, -0.07);
+  const bolt = extrudeCentered(boltShape, 0.16, 0.032, 1);
+  bolt.translate(0, 0, 0.18);
   parts.push(bolt);
-
-  // Left '<' and Right '>' 3D Code Brackets framing the bolt
-  for (const side of [-1, 1]) {
-    const topArm = new THREE.BoxGeometry(0.38, 0.085, 0.12);
-    topArm.rotateZ(side * -0.72);
-    topArm.translate(side * 0.62, 0.16, 0);
-
-    const botArm = new THREE.BoxGeometry(0.38, 0.085, 0.12);
-    botArm.rotateZ(side * 0.72);
-    botArm.translate(side * 0.62, -0.16, 0);
-
-    parts.push(topArm, botArm);
-  }
 
   return sampleSolidParts(parts, count);
 }
@@ -1194,11 +1382,10 @@ function loadCurtainShape(idx: number, count: number, pairing: number) {
       let raw: { points: Float32Array; normals: Float32Array; shade?: Float32Array };
       if (def.source.kind === "helix") raw = sampleHelixShape(def.source, count);
       else if (def.source.kind === "meridians") raw = sampleMeridiansShape(def.source, count);
-      else if (def.source.kind === "mobiusKnot") raw = sampleMobiusKnotMesh(count);
-      else if (def.source.kind === "shoroCore") raw = sampleShoroCoreMesh(count);
-      else if (def.source.kind === "libraryPin") raw = sampleLibraryPinMesh(count);
-      else if (def.source.kind === "brainrotHourglass") raw = sampleBrainrotHourglassMesh(count);
-      else if (def.source.kind === "strikesBolt") raw = sampleStrikesBoltMesh(count);
+      else if (def.source.kind === "shoroAgentChip") raw = sampleShoroAgentChipMesh(count);
+      else if (def.source.kind === "librarySeatMap") raw = sampleLibrarySeatMapMesh(count);
+      else if (def.source.kind === "brainrotStopScroll") raw = sampleBrainrotStopScrollMesh(count);
+      else if (def.source.kind === "strikesCodeBolt") raw = sampleStrikesCodeBoltMesh(count);
       else if (def.source.kind === "points") {
         const res = await warmup.track(loadPointsCloud(def.source.url, count));
         raw = { points: res.points, normals: res.normals, shade: res.shade };
@@ -1260,15 +1447,15 @@ const CURTAIN_DEFAULTS = {
   splashUp: 3,
   splashLife: 1.2,
   impactDecay: 3,
-  particleSize: 0.038,
-  sizeVariation: 0.28,
-  lightColor: "#E8EFFB",
-  darkColor: "#0A0E14",
-  fastColor: "#ff1c30",
+  particleSize: 0.034,
+  sizeVariation: 0.24,
+  lightColor: "#eef4ff",
+  darkColor: "#0a0f18",
+  fastColor: "#38e8ff",
   matterOpacity: 1,
-  matterGlow: 0.1,
-  wrap: 0.04,
-  sphereShading: 0.58,
+  matterGlow: 0.14,
+  wrap: 0.06,
+  sphereShading: 0.62,
   topColor: "#FFFFFF",
   topIntensity: 1.38,
   rainFill: 0.07,
@@ -1288,28 +1475,28 @@ const CURTAIN_DEFAULTS = {
   fastVariation: 0.65,
   fastShading: 0.12,
   blurFade: 0.35,
-  contrast: 1.46,
-  facingShade: 0.72,
-  heightShade: 0.32,
+  contrast: 1.56,
+  facingShade: 0.78,
+  heightShade: 0.28,
   grain: 0.1,
-  grainLight: 0.8,
+  grainLight: 0.85,
   solidGrains: false,
   flightShade: 0.45,
   flightScale: 0.8,
   flightCover: 0.55,
   flightEdge: 0.45,
   flightHot: 1,
-  idleGlint: 0.85,
+  idleGlint: 0.55,
   idleGlintFrom: 0.24,
-  formSize: 6.5,
-  formHeight: 5.4,
+  formSize: 4.65,
+  formHeight: 4.95,
   facing: 0.125,
   spin: 0,
-  swing: 0,
-  swingSpeed: 0.92,
-  breathe: 0.144,
-  breatheSpeed: 1.4,
-  breatheScale: 4,
+  swing: 0.13,
+  swingSpeed: 0.42,
+  breathe: 0.045,
+  breatheSpeed: 1.25,
+  breatheScale: 3.2,
   stagger: 0.7,
   sweep: 0.7,
   sweepFrom: 1,
@@ -1855,8 +2042,8 @@ function createCurtainSystem(u: Record<string, any>, rainCount: number, formCoun
     const cellC = clamp(floor(vec2(tgt.x, tgt.z).add(0.5).mul(48)), 0, 47);
     const imp = min(impacts.element(int(cellC.y.mul(48).add(cellC.x))), 1);
     const tw = step(hash(float(i).add(floor(time.mul(12)).mul(7919))), u.sparkle);
-    const redEventGlow = vec3(0.95, 0.08, 0.16).mul(eventRed).mul(0.28);
-    const wet = u.color.rgb.mul(u.impactGlow).mul(imp).mul(occ.oneMinus().mul(smoothstep(0, 0.6, worldN.y))).mul(tw.mul(grainGlint.y).add(0.06)).add(redEventGlow);
+    const eventGlow = PROJECT_MOOD_UNIFORMS.accent.rgb.mul(eventRed).mul(0.32);
+    const wet = u.color.rgb.mul(u.impactGlow).mul(imp).mul(occ.oneMinus().mul(smoothstep(0, 0.6, worldN.y))).mul(tw.mul(grainGlint.y).add(0.06)).add(eventGlow);
 
     grainBufA.element(i).assign(vec4(topL.mul(shade), size));
     grainBufB.element(i).assign(vec4(skyFill.add(warmL).add(coolL).add(bounceL).mul(shade), eventRed));
@@ -1951,7 +2138,7 @@ function createCurtainSystem(u: Record<string, any>, rainCount: number, formCoun
       const luma = max(luminance(rawL), 1e-4);
       const gradedL = rawL.mul(pow(luma.div(0.5), u.contrast.sub(1)));
       const base = u.darkColor.rgb.add(u.lightColor.rgb.mul(gradedL));
-      const fastTint = u.fastColor.rgb.mul(mix(float(1), min(luminance(gradedL).mul(1.5), 1), u.fastShading));
+      const fastTint = PROJECT_MOOD_UNIFORMS.accent.rgb.mul(mix(float(1), min(luminance(gradedL).mul(1.5), 1), u.fastShading));
       const finalCol = clamp(mix(base, fastTint, clamp(gFast, 0, 1)), 0, 1);
       const al = grainAlpha.mul(mix(float(1), u.blurFade.oneMinus(), gFast));
       return vec4(u.solidGrains.select(finalCol, mix(vec3(1), finalCol, al)).mul(gFlightMask), al);
@@ -1985,7 +2172,7 @@ function createCurtainSystem(u: Record<string, any>, rainCount: number, formCoun
     const nUv = uv().mul(drive.size);
     const br = mix(float(1), smoothstep(0.25, 0.85, mx_noise_float(vec3(nUv.x, nUv.y.sub(time.mul(u.mistDrift)), time.mul(0.15)).mul(u.mistScale)).mul(0.5).add(0.5)), u.mistBreakup);
     const edgeFade = smoothstep(0, 0.25, uv().x).mul(smoothstep(0, 0.25, uv().x.oneMinus())).mul(smoothstep(0, 0.02, uv().y)).mul(smoothstep(0, 0.12, uv().y.oneMinus()));
-    const col = mix(u.mistColor.rgb, u.color.rgb, u.mistRainTint);
+    const col = mix(PROJECT_MOOD_UNIFORMS.accent.rgb.mul(0.75), u.color.rgb, u.mistRainTint);
     const horiz = uv().x.sub(0.5).mul(drive.size.x);
     const wallFade = smoothstep(0, 0.3, drive.wall.sub(max(abs(drive.right.x.mul(horiz)), abs(drive.right.y.mul(horiz)))));
     const outCol = col.mul(mDens.mul(br).mul(edgeFade).mul(wallFade).mul(u.mistIntensity)).mul(CHAMBER_LIVE_UNIFORMS.rain);
@@ -2146,6 +2333,14 @@ function CurtainSimulation({
   const nextPulseAtRef = useRef(0);
   const lastGustAtRef = useRef(-Infinity);
   const tmpWorldPos = useMemo(() => new THREE.Vector3(), []);
+  const moodTargetRef = useMemo(
+    () => ({
+      accent: new THREE.Color(PROJECTS[0].accent),
+      secondary: new THREE.Color(PROJECTS[0].accentSecondary),
+      mode: new THREE.Vector4(...PROJECTS[0].accentMode),
+    }),
+    []
+  );
 
   // Register GPU kernels for warmup
   const showMist = show.showMist && quality.curtainMist;
@@ -2204,8 +2399,19 @@ function CurtainSimulation({
 
   // Project shape loader & morphing state machine
   const projIdx = useProjectIndex();
-  const shapeId = PROJECTS[projIdx].shape;
+  const activeProj = PROJECTS[projIdx];
+  const shapeId = activeProj.shape;
   const shapeIdx = Math.max(0, MATTER_SHAPES.findIndex((s) => s.id === shapeId));
+
+  // Sync project-wise color & shader mood targets + CSS accent variable
+  useEffect(() => {
+    moodTargetRef.accent.set(activeProj.accent);
+    moodTargetRef.secondary.set(activeProj.accentSecondary);
+    moodTargetRef.mode.set(...activeProj.accentMode);
+    if (typeof document !== "undefined") {
+      document.documentElement.style.setProperty("--brand-accent", activeProj.accent);
+    }
+  }, [activeProj, moodTargetRef]);
   const pairing = Math.round(show.pairing);
   const loadedShapes = useRef(new Map<number, { points: Float32Array; normals: Float32Array; heights: Float32Array }>());
   const activeShapeRef = useRef<number | null>(null);
@@ -2246,6 +2452,14 @@ function CurtainSimulation({
   useFrame(({ camera, clock, size, viewport }, dt) => {
     const safeDt = Math.max(dt, 0.001);
     const g = groupRef.current;
+
+    // Smoothly interpolate project-wise 3D accent palette, shader weights, and wave glow
+    const moodRate = 1 - Math.exp(-3.6 * Math.min(dt, 0.05));
+    PROJECT_MOOD_UNIFORMS.accent.value.lerp(moodTargetRef.accent, moodRate);
+    PROJECT_MOOD_UNIFORMS.secondary.value.lerp(moodTargetRef.secondary, moodRate);
+    SHADER_UNIFORMS.modeMix.value.lerp(moodTargetRef.mode, moodRate);
+    WAVE_UNIFORMS.lineColor.value.copy(PROJECT_MOOD_UNIFORMS.accent.value);
+    WAVE_UNIFORMS.bandColor.value.copy(PROJECT_MOOD_UNIFORMS.accent.value);
 
     // Step puddle ripples & pulse sync
     stepPuddleClock(Math.min(dt, 1 / 15));
@@ -2441,7 +2655,7 @@ function CurtainSimulation({
       <sprite ref={matterRef} count={formCount} frustumCulled={false} geometry={GRAIN_TRI_GEO} material={sys.matterMat} renderOrder={1} />
       <sprite ref={rainRef} count={sys.count} frustumCulled={false} material={rainMat} renderOrder={2} />
       {showMist && <MistPlane bottom={dims.padY} fluid={sys.fluid} material={sys.mistMat} renderOrder={3} />}
-      {puddle.enabled && puddle.glow > 0 && <RippleCrestGlow color={vec3(1.0, 0.16, 0.24)} floorY={dims.padY} span={puddleSpan} />}
+      {puddle.enabled && puddle.glow > 0 && <RippleCrestGlow color={PROJECT_MOOD_UNIFORMS.accent.rgb} floorY={dims.padY} span={puddleSpan} />}
     </group>
   );
 }

@@ -5,6 +5,9 @@ export interface ProjectMeta {
   title: string;
   kind: "Work" | "Startup" | "Play Store" | "Internship";
   shape: ShapeId;
+  accent: string;
+  accentSecondary: string;
+  accentMode: [number, number, number, number];
 }
 
 export interface ProjectDetailCopy {
@@ -44,10 +47,42 @@ export function preloadAllProjectsMedia() {
 }
 
 export const PROJECTS: ProjectMeta[] = [
-  { id: "shoro", title: "SHORO AI", kind: "Work", shape: "shoro" },
-  { id: "nearest-library", title: "NEAREST LIBRARY", kind: "Startup", shape: "nearestLibrary" },
-  { id: "brainrot", title: "BRAINROT", kind: "Play Store", shape: "brainrot" },
-  { id: "strikes", title: "STRIKES", kind: "Internship", shape: "strikes" },
+  {
+    id: "shoro",
+    title: "SHORO AI",
+    kind: "Work",
+    shape: "shoro",
+    accent: "#38e8ff",
+    accentSecondary: "#6e7dff",
+    accentMode: [1, 0, 0, 0],
+  },
+  {
+    id: "nearest-library",
+    title: "NEAREST LIBRARY",
+    kind: "Startup",
+    shape: "nearestLibrary",
+    accent: "#2ee6a6",
+    accentSecondary: "#f2bd66",
+    accentMode: [0, 1, 0, 0],
+  },
+  {
+    id: "brainrot",
+    title: "BRAINROT",
+    kind: "Play Store",
+    shape: "brainrot",
+    accent: "#ff2a3c",
+    accentSecondary: "#ff7a52",
+    accentMode: [0, 0, 1, 0],
+  },
+  {
+    id: "strikes",
+    title: "STRIKES",
+    kind: "Internship",
+    shape: "strikes",
+    accent: "#ffae24",
+    accentSecondary: "#8cc8ff",
+    accentMode: [0, 0, 0, 1],
+  },
 ];
 
 export const PROJECT_COPY: Record<ProjectMeta["id"], ProjectDetailCopy> = {

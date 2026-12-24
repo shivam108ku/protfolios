@@ -1044,7 +1044,7 @@ export const waveControls = defineControls({
       curve: 2.2,
       descent: 1,
       edgeAngle: 30,
-      lineColor: "#ff2a3c",
+      lineColor: "#38e8ff",
       lineOpacity: 1.85,
       lineGlow: 2.2,
       pulseSpeed: 6,
@@ -1053,7 +1053,7 @@ export const waveControls = defineControls({
       trailFloor: 0.2,
       wireLevel: 0.5,
       wellRadius: 7,
-      bandColor: "#ff2638",
+      bandColor: "#38e8ff",
       bandWidth: 5.5,
       bandGlow: 4.5,
       trailLength: 12,
@@ -1128,8 +1128,14 @@ export const SHADER_PRESETS: { id: ShaderPresetId; code: string; label: string; 
   { id: "crimsonPulse", code: "04", label: "Neural Flux", desc: "Crimson plasma resonance core" },
 ];
 
+export const PROJECT_MOOD_UNIFORMS = {
+  accent: uniform(new THREE.Color("#38e8ff")),
+  secondary: uniform(new THREE.Color("#6d7cff")),
+  pulseSpeed: uniform(1.0),
+};
+
 export const SHADER_UNIFORMS = {
-  /** Weights for [core, mcpMesh, agentScan, crimsonPulse] — defaults to crisp Silicon Core white with red interaction. */
+  /** Weights for [shoro, nearestLibrary, brainrot, strikes] — lerped smoothly per active project. */
   modeMix: uniform(new THREE.Vector4(1, 0, 0, 0)),
 };
 
