@@ -310,16 +310,20 @@ function useGaugeProgress(
     fullRef.current = false;
     let shown = 0;
     let last = performance.now();
+    const startedAt = last;
     paint(0);
     const tick = (now: number) => {
-      const dt = Math.min(100, now - last);
+      const dt = Math.min(120, now - last);
       last = now;
-      const target = warmup.progress;
-      const spring = (target - shown) * (1 - Math.exp(-dt / 90));
-      const step = Math.min(Math.max(spring, dt / 900), dt / 450);
+      // Snappy responsive progress bar that never hangs behind slow shader drivers
+      const elapsed = now - startedAt;
+      const target = warmup.ready || elapsed > 3800 ? 1 : Math.max(warmup.progress, Math.min(0.92, elapsed / 3200));
+      const spring = (target - shown) * (1 - Math.exp(-dt / 55));
+      const step = Math.min(Math.max(spring, dt / 600), dt / 180);
       shown = Math.min(target, shown + step);
       paint(shown);
-      if (shown >= 1 && warmup.ready) {
+      if (shown >= 0.999 && (warmup.ready || elapsed > 4200)) {
+        paint(1);
         fullRef.current = true;
         onFullRef.current();
       } else {

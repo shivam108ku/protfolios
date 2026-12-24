@@ -319,11 +319,12 @@ const CURL_OCTAVES = [
   { amplitude: 0.5, waves: [[-1.52, 0.97, 0.63], [1.21, 0.48, -1.47], [0.39, -1.68, -0.92]] as const, phase: [2.3, 0.4, 5.2] as const, speed: 1.6 },
   { amplitude: 0.25, waves: [[2.9, -1.8, 1.1], [-0.9, -2.7, 2.2], [1.9, 2.4, 2.5]] as const, phase: [4.4, 2.9, 0.8] as const, speed: 2.3 },
 ];
-const CURL_SUM = CURL_OCTAVES.reduce((s, o) => s + o.amplitude, 0);
+const ACTIVE_CURL_OCTAVES = quality.tier >= 3 ? CURL_OCTAVES : CURL_OCTAVES.slice(0, 2);
+const ACTIVE_CURL_SUM = ACTIVE_CURL_OCTAVES.reduce((s, o) => s + o.amplitude, 0);
 
 export function sampleCurlNoise(p: any, t: any) {
   let acc: any = vec3(0, 0, 0);
-  for (const oct of CURL_OCTAVES) {
+  for (const oct of ACTIVE_CURL_OCTAVES) {
     const [w0, w1, w2] = oct.waves.map(([x, y, z]) => vec3(x, y, z));
     const [c0, c1, c2] = [w0, w1, w2].map((w, idx) => cos(dot(p, w).add(t.mul(oct.speed)).add(oct.phase[idx])));
     const curlVec = vec3(
@@ -333,7 +334,7 @@ export function sampleCurlNoise(p: any, t: any) {
     );
     acc = acc.add(curlVec.mul(oct.amplitude));
   }
-  return acc.div(CURL_SUM);
+  return acc.div(ACTIVE_CURL_SUM);
 }
 
 // Fog Uniforms & Volumetric Fog Node

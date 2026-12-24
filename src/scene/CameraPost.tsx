@@ -744,62 +744,64 @@ export function PostFX() {
     postProcessing.needsUpdate = true;
   }, [gl, postProcessing]);
 
-  // Async non-blocking scene & compute shader warmup
+  // Non-blocking fast warmup: yields to loader animations and never stalls on slow shader compilers
   useEffect(() => {
     if (warmupStarted || warmup.ready) return;
     warmupStarted = true;
     warmup.holdMirrors(true);
-    const stopWatchdog = warmup.watchdog(60000);
+    const stopWatchdog = warmup.watchdog(5500);
     const unsubReady = warmup.onReady(() => {
       unsubReady();
       stopWatchdog();
       warmup.holdMirrors(false);
     });
 
+    const yieldFrame = () => new Promise<void>((r) => setTimeout(r, 0));
+    const raceTimeout = <T,>(promise: Promise<T>, ms: number) =>
+      Promise.race([promise, new Promise<void>((r) => setTimeout(r, ms))]);
+
     const runWarmup = async () => {
       try {
-        await warmup.assetsLoaded();
-        await new Promise((r) => requestAnimationFrame(r));
-        await new Promise((r) => requestAnimationFrame(r));
+        await raceTimeout(warmup.assetsLoaded(), 2200);
+        await yieldFrame();
         if (warmup.ready) return;
         warmup.stage("assets", 1);
 
         const mode = pickAAMode(uniforms);
-        const targetPass = passes[mode === "fxaa" ? "none" : mode].pass;
-
-        // Prime initial postFX frame structure
         postProcessing.outputNode = outputs[mode];
         postProcessing.needsUpdate = true;
-        scene.visible = false;
-        try {
-          postProcessing.render();
-        } finally {
-          scene.visible = true;
-        }
 
-        warmup.stage("build", 0.5);
-        await warmup.hold(() => gl.compileAsync(scene, camera));
+        warmup.stage("build", 0.4);
+        await yieldFrame();
+        if (!warmup.ready) {
+          await raceTimeout(
+            warmup.hold(() => Promise.resolve(gl.compileAsync?.(scene, camera))),
+            2200
+          );
+        }
         warmup.stage("build", 1);
+        await yieldFrame();
 
-        // Compile compute pipelines async
+        // Warm compute kernels with bounded timeout so weak GPUs never freeze the loader
         const kernels = warmup.kernels.map((k) => (k.computeNode ? k.computeNode() : k)).filter(Boolean);
-        if (kernels.length > 0 && !warmup.ready) {
-          await warmup.hold(() => gl.computeAsync ? gl.computeAsync(kernels) : Promise.resolve(gl.compute(kernels)));
+        if (kernels.length > 0 && !warmup.ready && gl.computeAsync) {
+          await raceTimeout(
+            warmup.hold(() => gl.computeAsync(kernels)),
+            1800
+          );
         }
-
-        // Prime reflectors
-        if (!warmup.ready && warmup.primers.length > 0) {
-          await warmup.hold(async () => {
-            await new Promise((r) => requestAnimationFrame(r));
-            camera.updateMatrixWorld();
-            for (const primer of warmup.primers) primer(gl, scene, camera);
-          });
-        }
-        void targetPass;
+        void passes;
       } catch (e) {
         console.warn("Warm-up failed, rendering directly:", e);
       } finally {
         warmup.finish();
+        // Prime floor reflectors lazily in the background after loader unlocks
+        if (quality.reflection && warmup.primers.length > 0) {
+          setTimeout(() => {
+            camera.updateMatrixWorld();
+            for (const primer of warmup.primers) primer(gl, scene, camera);
+          }, 250);
+        }
       }
     };
     runWarmup();

@@ -743,7 +743,7 @@ const CURTAIN_SHOW_DEFAULTS = {
   condenseFlash: 2,
   morph: true,
   morphTime: 0.85,
-  pairing: 2,
+  pairing: 0,
   fluidIterations: 2,
   showFluid: false,
   showMist: true,
@@ -1063,15 +1063,15 @@ function makeRoundedRectShape(w: number, h: number, r: number): THREE.Shape {
   return sh;
 }
 
-/** Helper: extrude a shape centered in Z with crisp beveled edges. */
-function extrudeCentered(shape: THREE.Shape, depth: number, bevel = 0.018, curveSegments = 14): THREE.BufferGeometry {
+/** Helper: extrude a shape centered in Z with crisp beveled edges (lean segment counts for fast startup). */
+function extrudeCentered(shape: THREE.Shape, depth: number, bevel = 0.018, curveSegments = 10): THREE.BufferGeometry {
   const geo = new THREE.ExtrudeGeometry(shape, {
     depth,
     bevelEnabled: bevel > 0,
     bevelThickness: bevel,
     bevelSize: bevel,
-    bevelSegments: bevel > 0 ? 2 : 0,
-    curveSegments,
+    bevelSegments: bevel > 0 ? 1 : 0,
+    curveSegments: Math.min(curveSegments, 10),
   });
   geo.translate(0, 0, -depth * 0.5);
   return geo;
@@ -1167,70 +1167,70 @@ function sampleShoroAgentChipMesh(count: number) {
 }
 
 /**
- * 02 — Nearest Library: Isometric Architectural Study Hall Seat-Map Pavilion & Beveled Map Pin.
+ * 02 — Nearest Library: Perfectly Centered Isometric Reading Pavilion & Hovering Landmark Pin.
  */
 function sampleLibrarySeatMapMesh(count: number) {
   const parts: THREE.BufferGeometry[] = [];
 
-  // Thick chamfered architectural floorplan slab lying in XZ
+  // Symmetric chamfered architectural floorplan slab centered at (0, -0.44, 0)
   const slabShape = makeRoundedRectShape(1.56, 1.18, 0.09);
-  const slab = extrudeCentered(slabShape, 0.09, 0.016, 10);
+  const slab = extrudeCentered(slabShape, 0.09, 0.016, 8);
   slab.rotateX(-Math.PI * 0.5);
   slab.translate(0, -0.44, 0);
   parts.push(slab);
 
-  // Subtle cutaway architectural rear L-wall + vertical bookshelf bay fins
+  // Symmetric rear architectural bookshelf wall + low flanking cheek walls
   const backWall = new THREE.BoxGeometry(1.54, 0.34, 0.065);
   backWall.translate(0, -0.24, -0.55);
   parts.push(backWall);
 
-  const sideWall = new THREE.BoxGeometry(0.065, 0.28, 1.08);
-  sideWall.translate(-0.74, -0.27, -0.02);
-  parts.push(sideWall);
+  for (const side of [-1, 1] as const) {
+    const cheek = new THREE.BoxGeometry(0.06, 0.24, 0.96);
+    cheek.translate(side * 0.74, -0.29, -0.07);
+    parts.push(cheek);
+  }
 
   for (let b = 0; b < 5; b++) {
-    const fin = new THREE.BoxGeometry(0.04, 0.3, 0.16);
+    const fin = new THREE.BoxGeometry(0.04, 0.3, 0.14);
     fin.translate(-0.56 + b * 0.28, -0.25, -0.45);
     parts.push(fin);
   }
 
-  // Real 3D Seat-Map Grid: 4 columns × 3 rows of sculpted study desks + chair backrests
-  const activeCol = 2;
-  const activeRow = 1;
+  // Symmetric 4 × 3 Study Desk Grid centered around (0, 0)
   for (let r = 0; r < 3; r++) {
     for (let c = 0; c < 4; c++) {
-      const x = -0.45 + c * 0.33;
-      const z = -0.2 + r * 0.32;
-      const isSelected = c === activeCol && r === activeRow;
-      const deskH = isSelected ? 0.14 : 0.09;
-      const desk = new THREE.BoxGeometry(0.21, deskH, 0.14);
+      const x = -0.495 + c * 0.33;
+      const z = -0.24 + r * 0.28;
+      const isCenterPair = r === 1 && (c === 1 || c === 2);
+      const deskH = isCenterPair ? 0.115 : 0.088;
+      const desk = new THREE.BoxGeometry(0.21, deskH, 0.13);
       desk.translate(x, -0.39 + deskH * 0.5, z);
       parts.push(desk);
 
-      const seat = new THREE.BoxGeometry(0.11, isSelected ? 0.1 : 0.075, 0.065);
-      seat.translate(x, -0.39 + (isSelected ? 0.05 : 0.0375), z + 0.11);
+      const seat = new THREE.BoxGeometry(0.11, 0.075, 0.06);
+      seat.translate(x, -0.352, z + 0.105);
       parts.push(seat);
     }
   }
 
-  // Bold beveled teardrop 3D Location Pin hovering cleanly over the selected active seat
+  // Bold beveled teardrop 3D Location Pin DEAD-CENTER at x = 0, z = 0
   const pinShape = new THREE.Shape();
   pinShape.moveTo(0, -0.34);
-  pinShape.bezierCurveTo(0.18, -0.1, 0.3, 0.08, 0.3, 0.22);
-  pinShape.absarc(0, 0.22, 0.3, 0, Math.PI, false);
-  pinShape.bezierCurveTo(-0.3, 0.08, -0.18, -0.1, 0, -0.34);
+  pinShape.bezierCurveTo(0.17, -0.1, 0.27, 0.08, 0.27, 0.21);
+  pinShape.absarc(0, 0.21, 0.27, 0, Math.PI, false);
+  pinShape.bezierCurveTo(-0.27, 0.08, -0.17, -0.1, 0, -0.34);
   const pinHole = new THREE.Path();
-  pinHole.absarc(0, 0.22, 0.125, 0, Math.PI * 2, true);
+  pinHole.absarc(0, 0.21, 0.115, 0, Math.PI * 2, true);
   pinShape.holes.push(pinHole);
 
-  const pin = extrudeCentered(pinShape, 0.15, 0.025, 22);
-  pin.translate(-0.45 + activeCol * 0.33, 0.34, -0.2 + activeRow * 0.32);
+  const pin = extrudeCentered(pinShape, 0.14, 0.022, 10);
+  pin.translate(0, 0.3, 0);
   parts.push(pin);
 
-  // Crisp subtle circular radar beacon ring around the active desk on the floorplan
-  const beacon = new THREE.TorusGeometry(0.2, 0.022, 12, 42);
+  // Subtle circular radar beacon ring dead-center beneath the pin
+  const beacon = new THREE.TorusGeometry(0.22, 0.02, 10, 28);
   beacon.rotateX(Math.PI * 0.5);
-  beacon.translate(-0.45 + activeCol * 0.33, -0.37, -0.2 + activeRow * 0.32);
+  beacon.translate(0, -0.37, 0);
   parts.push(beacon);
 
   return sampleSolidParts(parts, count);
@@ -1432,17 +1432,17 @@ const CURTAIN_DEFAULTS = {
   splashUp: 3,
   splashLife: 1.2,
   impactDecay: 3,
-  particleSize: 0.043,
-  sizeVariation: 0.2,
+  particleSize: 0.036,
+  sizeVariation: 0.18,
   lightColor: "#ffffff",
   darkColor: "#05070c",
   fastColor: "#38e8ff",
   matterOpacity: 1,
-  matterGlow: 0.3,
+  matterGlow: 0.16,
   wrap: 0.08,
   sphereShading: 0.65,
   topColor: "#FFFFFF",
-  topIntensity: 1.65,
+  topIntensity: 1.55,
   rainFill: 0.08,
   bounce: 0.06,
   warmColor: "#FFE2D8",
@@ -1746,7 +1746,10 @@ function createCurtainSystem(u: Record<string, any>, rainCount: number, formCoun
     const n = mx_noise_float(p.mul(u.warpScale.mul(0.4)).add(vec3(wt.mul(0.3), wt.mul(-0.2), 0)));
     const thresh = mix(float(0.4), float(-0.6), u.warpCover);
     const gate = smoothstep(thresh, thresh.add(0.25), n);
-    return { curl: sampleCurlNoise(p.mul(u.warpScale), wt).mul(u.warp.mul(gate)), amp: length(sampleCurlNoise(p.mul(u.warpScale), wt)).mul(u.warp.mul(gate)) };
+    // Compute curl noise once and reuse for both vector and amplitude (2x faster!)
+    const rawCurl = sampleCurlNoise(p.mul(u.warpScale), wt);
+    const scaled = u.warp.mul(gate);
+    return { curl: rawCurl.mul(scaled), amp: length(rawCurl).mul(scaled) };
   };
 
   const strandOf = (idx: any) => floor(hash(idx.add(7919)).mul(layout.countX.mul(layout.countY)));
@@ -2027,7 +2030,7 @@ function createCurtainSystem(u: Record<string, any>, rainCount: number, formCoun
     const cellC = clamp(floor(vec2(tgt.x, tgt.z).add(0.5).mul(48)), 0, 47);
     const imp = min(impacts.element(int(cellC.y.mul(48).add(cellC.x))), 1);
     const tw = step(hash(float(i).add(floor(time.mul(12)).mul(7919))), u.sparkle);
-    const eventGlow = PROJECT_MOOD_UNIFORMS.accent.rgb.mul(eventRed).mul(0.32);
+    const eventGlow = PROJECT_MOOD_UNIFORMS.accent.rgb.mul(eventRed).mul(0.18);
     const wet = u.color.rgb.mul(u.impactGlow).mul(imp).mul(occ.oneMinus().mul(smoothstep(0, 0.6, worldN.y))).mul(tw.mul(grainGlint.y).add(0.06)).add(eventGlow);
 
     grainBufA.element(i).assign(vec4(topL.mul(shade), size));
@@ -2425,7 +2428,7 @@ function CurtainSimulation({
     const step = (k: number) => {
       if (cancelled || k >= indices.length) return;
       loadCurtainShape(indices[k], formCount, pairing).finally(() => {
-        if (!cancelled) setTimeout(() => step(k + 1), 150);
+        if (!cancelled) setTimeout(() => step(k + 1), 450);
       });
     };
     step(0);
