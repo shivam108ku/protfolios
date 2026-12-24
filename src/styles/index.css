@@ -313,3 +313,18 @@ body {
   bottom: 0;
   right: calc(var(--half) * -1);
 }
+
+@keyframes audio-bar-eq {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.audio-eq-bar {
+  transform-origin: bottom;
+  animation: audio-bar-eq 1.1s ease-in-out infinite;
+}

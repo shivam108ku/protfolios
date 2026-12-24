@@ -1,6 +1,6 @@
 # Shivam Kumar — Full Stack, AI & 3D Web Portfolio
 
-Interactive WebGPU / Three.js 3D portfolio built with React 19, TypeScript, Vite, and TanStack Router. Showcases full-stack AI engineering work, production mobile SaaS, and real-time 3D web experiences.
+Interactive WebGPU / Three.js TSL 3D portfolio built with React 19, TypeScript, Vite, and TanStack Router. Showcases full-stack AI engineering work, production mobile SaaS, procedural obsidian monolith shaders, and real-time 3D web experiences.
 
 ## Highlights & Featured Work
 
@@ -12,7 +12,7 @@ Interactive WebGPU / Three.js 3D portfolio built with React 19, TypeScript, Vite
 ## Tech Stack
 
 - **Framework & Routing:** React 19, TypeScript, Vite 6, TanStack Router
-- **3D & Graphics:** Three.js (`0.186.0`), `@react-three/fiber`, custom atrium & chamber scenes, WebGPU/WebGL camera & post-processing
+- **3D & Graphics:** Three.js (`0.186.0`), `@react-three/fiber`, custom procedural TSL shaders & obsidian atrium scene, WebGPU/WebGL camera & post-processing
 - **Motion & Styling:** Tailwind CSS v4, Anime.js v4, Lenis smooth scroll
 
 ## Routes
@@ -28,25 +28,25 @@ Interactive WebGPU / Three.js 3D portfolio built with React 19, TypeScript, Vite
 pnpm install
 
 # Start development server
-pnpm dev
+pnpm run dev
 
 # Type-check
-pnpm typecheck
+pnpm run typecheck
 
 # Production build & preview
-pnpm build
-pnpm preview
+pnpm run build
+pnpm run preview
 ```
 
 ## Project Structure
 
 ```text
-├── public/                 # Static assets, fonts, media clips, 3D models & point clouds
+├── public/                 # Fonts, favicon, SEO/AI Search metadata (llms.txt, robots.txt, sitemap.xml, og-shivam.jpg)
 ├── src/
 │   ├── components/         # UI overlays, About page, Project pages, Loader
 │   ├── data/               # Portfolio & project metadata (projects.ts)
 │   ├── motion/             # Anime.js UI motion helpers
-│   ├── scene/              # Three.js / R3F 3D Atrium, Chamber, Camera & Scene setup
+│   ├── scene/              # Three.js / R3F 3D Atrium, Chamber, CustomBackground, Camera & Scene setup
 │   ├── state/              # Navigation, controls, marks & quality state
 │   ├── styles/             # Tailwind CSS & global styles
 │   └── App.tsx             # Router & experience shell

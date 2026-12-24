@@ -56,7 +56,7 @@ export function NotFoundPage() {
           onPointerEnter={(e) => hoverInvert(e.currentTarget, true)}
           onPointerLeave={(e) => hoverInvert(e.currentTarget, false)}
         >
-          ← Back to the lab
+          ← Back to portfolio
         </a>
       </div>
       <p className="absolute bottom-6 left-8 font-display text-[6rem] leading-[0.86] tracking-[-0.02em] text-ink max-md:left-5">

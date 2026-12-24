@@ -3,13 +3,12 @@
 /.pnp
 .pnp.*
 
-# next.js
-/.next/
-/out/
-
-# production
-/build
+# builds & cache
 /dist
+/.vite
+/build
+/.next
+/out
 
 # misc
 .DS_Store
