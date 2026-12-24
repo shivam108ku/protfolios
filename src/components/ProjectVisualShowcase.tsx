@@ -18,7 +18,7 @@ function MetricBars({
           </div>
           <div className="relative h-2 w-full overflow-hidden bg-white/[0.07]">
             <div
-              className="absolute inset-y-0 left-0 transition-all duration-700"
+              className="absolute inset-y-0 left-0 overflow-hidden transition-all duration-700"
               style={{
                 width: `${Math.min(100, Math.max(4, r.pct))}%`,
                 background: r.accent
@@ -26,7 +26,17 @@ function MetricBars({
                   : "linear-gradient(90deg, rgba(232,236,239,0.28), rgba(232,236,239,0.85))",
                 boxShadow: r.accent ? "0 0 14px color-mix(in oklab, var(--brand-accent) 60%, transparent)" : undefined,
               }}
-            />
+            >
+              {r.accent && (
+                <span
+                  aria-hidden="true"
+                  className="project-bar-shimmer absolute inset-y-0 left-0 w-1/3"
+                  style={{
+                    background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.65), transparent)",
+                  }}
+                />
+              )}
+            </div>
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
@@ -64,15 +74,21 @@ function NodePipeline({
               {n.active && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-accent shadow-[0_0_8px_var(--brand-accent)]"
+                  className="project-pulse-soft absolute top-1.5 right-1.5 size-1.5 rounded-full bg-accent shadow-[0_0_8px_var(--brand-accent)]"
                 />
               )}
               <div className={`${READOUT_CLASS} truncate text-[10px] leading-tight text-ink`}>{n.title}</div>
               <div className="mt-0.5 truncate font-mono text-[10px] text-ink-3">{n.sub}</div>
             </div>
             {idx < nodes.length - 1 && (
-              <span aria-hidden="true" className="hidden items-center gap-0.5 font-mono text-[11px] text-accent sm:flex">
-                <span className="h-px w-3 bg-accent/55" />›
+              <span aria-hidden="true" className="relative hidden items-center gap-0.5 font-mono text-[11px] text-accent sm:flex">
+                <span className="relative h-px w-4 overflow-hidden bg-accent/35">
+                  <span
+                    className="project-packet-flow absolute -top-[1px] left-0 h-[3px] w-2 rounded-full bg-accent shadow-[0_0_6px_var(--brand-accent)]"
+                    style={{ animationDelay: `${idx * 0.35}s` }}
+                  />
+                </span>
+                ›
               </span>
             )}
           </div>
@@ -106,16 +122,24 @@ function TerminalPanel({
           </span>
           <span className="truncate text-[10px] tracking-[0.06em]">{header}</span>
         </div>
-        <span className="shrink-0 text-[10px] text-accent">{status}</span>
+        <span className="flex shrink-0 items-center gap-1.5 text-[10px] text-accent">
+          <span className="project-pulse-soft size-1.5 rounded-full bg-accent" />
+          {status}
+        </span>
       </div>
       <div className="grid gap-2 p-3.5 max-sm:p-3">
-        {lines.map((l) => (
+        {lines.map((l, i) => (
           <div
             key={l.tag + l.text}
             className={`flex gap-3 max-sm:gap-2 ${l.highlight ? "border-l-2 border-accent pl-3 text-ink max-sm:pl-2.5" : "text-ink-2"}`}
           >
             <span className={`shrink-0 text-[10px] ${l.highlight ? "text-accent" : "text-ink-4"}`}>{l.tag}</span>
-            <span className="min-w-0 break-words leading-relaxed">{l.text}</span>
+            <span className="min-w-0 break-words leading-relaxed">
+              {l.text}
+              {i === lines.length - 1 && (
+                <span aria-hidden="true" className="project-cursor-blink ml-1 inline-block h-[11px] w-[5px] translate-y-[1px] bg-accent align-baseline" />
+              )}
+            </span>
           </div>
         ))}
       </div>
@@ -207,11 +231,14 @@ function InteractiveSeatMap() {
           return (
             <button
               key={label}
-              className={`pointer-events-auto grid place-items-center border py-2 transition-all max-sm:py-2.5 ${cls}`}
+              className={`pointer-events-auto relative grid place-items-center border py-2 transition-all max-sm:py-2.5 ${cls}`}
               disabled={isBusy}
               onClick={() => setSelected(idx)}
               type="button"
             >
+              {isMine && (
+                <span aria-hidden="true" className="project-pulse-soft absolute top-1 right-1 size-1 rounded-full bg-accent" />
+              )}
               {label}
             </button>
           );
@@ -345,7 +372,7 @@ function BrainrotShowcase({ slot }: { slot: number }) {
         {bars.map((pct, i) => (
           <div key={days[i] + i} className="grid justify-items-center gap-1.5">
             <div
-              className="w-full"
+              className="relative w-full overflow-hidden"
               style={{
                 height: `${Math.round(pct * 0.56)}px`,
                 background:
@@ -354,7 +381,17 @@ function BrainrotShowcase({ slot }: { slot: number }) {
                     : "linear-gradient(180deg, rgba(232,236,239,0.75), rgba(232,236,239,0.22))",
                 boxShadow: i >= 5 ? "0 0 12px color-mix(in oklab, var(--brand-accent) 40%, transparent)" : undefined,
               }}
-            />
+            >
+              {i >= 5 && (
+                <span
+                  aria-hidden="true"
+                  className="project-bar-shimmer absolute inset-0"
+                  style={{
+                    background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent)",
+                  }}
+                />
+              )}
+            </div>
             <span className="font-mono text-[9px] text-ink-3">{days[i]}</span>
           </div>
         ))}

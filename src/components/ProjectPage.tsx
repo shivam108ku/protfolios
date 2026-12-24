@@ -155,7 +155,7 @@ export function ProjectPage(props: {
 
   return (
     <ProjectShell {...props} back={false} overlay={<ProjectScrollCue />}>
-      <article className="mx-auto grid max-w-[1440px] grid-cols-12 gap-x-8 pl-20 pr-12 pt-[18vh] pb-[22vh] max-xl:gap-x-6 max-xl:pl-16 max-xl:pr-8" {...pageMotionKey("page")}>
+      <article className="mx-auto grid max-w-[1440px] grid-cols-12 gap-x-8 pl-20 pr-12 pt-[21vh] pb-[22vh] max-xl:gap-x-6 max-xl:pl-16 max-xl:pr-8" {...pageMotionKey("page")}>
         <ProjectSidebar index={props.index} />
         <div className="col-span-7 col-start-6 grid gap-[10vh]">
           {slots.map(({ ratio, still }, slot) => (

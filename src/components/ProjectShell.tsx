@@ -411,14 +411,16 @@ export function ProjectMediaFigure({
           {!clip && <FallbackMediaAtmosphere seed={index * 7 + slot} still={still} />}
         </div>
 
-        {/* Crisp top accent hairline sheen on hover */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-px opacity-45 transition-opacity duration-500 group-hover/card:opacity-100"
-          style={{
-            background: "linear-gradient(90deg, transparent, var(--brand-accent), transparent)",
-          }}
-        />
+        {/* Continuous flowing accent sheen gliding across the card top hairline */}
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px overflow-hidden">
+          <span
+            className="project-border-flow block h-full w-1/2"
+            style={{
+              background: "linear-gradient(90deg, transparent, var(--brand-accent), transparent)",
+              animationDelay: `${slot * 0.9}s`,
+            }}
+          />
+        </span>
         <CornerBrackets />
 
         {!clip && (
@@ -553,11 +555,11 @@ export function ProjectSidebar({ index }: { index: number }) {
   const { headline, line, live, tags = [], metrics } = copy;
 
   return (
-    <aside className="sticky top-[16vh] col-span-4 col-start-1 grid content-start justify-items-start gap-6 self-start pr-4 max-md:static max-md:col-span-4 max-md:col-start-1 max-md:pr-0">
-      {/* Giant subtle ghost numeral behind the case-study header */}
+    <aside className="sticky top-[21vh] col-span-4 col-start-1 grid content-start justify-items-start gap-5 self-start pr-4 max-md:static max-md:col-span-4 max-md:col-start-1 max-md:pr-0">
+      {/* Giant subtle ghost numeral tucked cleanly beneath the top nav */}
       <span
         aria-hidden="true"
-        className="pointer-events-none font-counter -mb-14 -ml-1 select-none text-[108px] leading-none tracking-[-0.04em] text-accent/[0.11] xl:text-[132px]"
+        className="pointer-events-none font-counter -mb-11 -ml-1 select-none text-[96px] leading-none tracking-[-0.04em] text-accent/[0.13] xl:text-[118px]"
       >
         {padIndex(index)}
       </span>
@@ -875,17 +877,39 @@ export function ProjectShell({
             : `linear-gradient(90deg, rgb(4 6 10 / ${veil.dim}), rgb(4 6 10 / ${veil.dim * veil.centre}) 50%, rgb(4 6 10 / ${veil.dim}))`,
       }
     : {
-        backdropFilter: `blur(${Math.max(14, blur)}px) saturate(130%)`,
-        background: `radial-gradient(65% 55% at 15% 20%, color-mix(in oklab, var(--brand-accent) 12%, transparent), transparent 65%), rgb(4 6 10 / ${Math.max(0.42, dim)})`,
+        backdropFilter: `blur(${Math.max(10, blur)}px) saturate(135%)`,
+        background: `radial-gradient(65% 55% at 15% 20%, color-mix(in oklab, var(--brand-accent) 13%, transparent), transparent 65%), rgb(4 6 10 / ${Math.max(0.32, dim)})`,
       };
 
   return (
-    <div ref={rootRef} className="group/project pointer-events-none absolute inset-0">
+    <div ref={rootRef} className="group/project pointer-events-none absolute inset-0 overflow-hidden">
       <div
         className={veil ? "absolute inset-0" : "absolute inset-0 max-md:hidden"}
         style={veilStyle}
         {...pageMotionKey("veil")}
       />
+      {/* Subtle continuous flowing ambient light layer (pure CSS transform/opacity) */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <span
+          className="project-flow-orb-a absolute -top-1/4 -left-1/4 h-[70vmax] w-[70vmax] rounded-full"
+          style={{
+            background: "radial-gradient(circle, color-mix(in oklab, var(--brand-accent) 16%, transparent) 0%, transparent 62%)",
+          }}
+        />
+        <span
+          className="project-flow-orb-b absolute -right-1/4 -bottom-1/4 h-[62vmax] w-[62vmax] rounded-full"
+          style={{
+            background: "radial-gradient(circle, color-mix(in oklab, var(--brand-accent) 12%, transparent) 0%, transparent 64%)",
+          }}
+        />
+        <span
+          className="project-scan-line absolute inset-x-0 top-0 h-[1px]"
+          style={{
+            background: "linear-gradient(90deg, transparent 5%, var(--brand-accent) 50%, transparent 95%)",
+            boxShadow: "0 0 28px 2px color-mix(in oklab, var(--brand-accent) 45%, transparent)",
+          }}
+        />
+      </div>
       {/* Live reading progress line synced to project accent */}
       <span
         ref={progressBarRef}
@@ -904,7 +928,7 @@ export function ProjectShell({
       <div ref={bodyRef} className="absolute inset-0">
         <div
           ref={scrollerRef}
-          className="pointer-events-auto absolute inset-0 overflow-x-hidden overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] [scrollbar-width:none]"
+          className="pointer-events-auto absolute inset-0 overflow-x-hidden overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] [scrollbar-width:none] md:[mask-image:linear-gradient(to_bottom,transparent_0px,black_112px,black_calc(100%-56px),transparent_100%)]"
           onScroll={handleScroll}
         >
           <div className="min-h-full">{children}</div>
